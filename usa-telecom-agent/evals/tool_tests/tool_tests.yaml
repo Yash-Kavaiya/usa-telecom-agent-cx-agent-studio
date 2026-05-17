@@ -1,0 +1,643 @@
+# Gate 5c — USA_Telecom_Agent tool tests
+# 15 tools × ≥2 tests each = 33 tests total
+# All return-key paths derived from actual Python source.
+
+tests:
+
+  # ---------------------------------------------------------------------------
+  # get_bill_summary (reads auth_status from context.state)
+  # ---------------------------------------------------------------------------
+
+  - name: get_bill_summary_happy_path
+    tool: get_bill_summary
+    args: {}
+    variables:
+      account_id: "ACC-001"
+      auth_status: "authenticated"
+    expectations:
+      - path: "$.result.status"
+        value: "success"
+      - path: "$.result.current_bill.period"
+        value: "2026-05"
+      - path: "$.result.current_bill.amount"
+        value: "$78.45"
+      - path: "$.result.current_bill.due_date"
+        value: "2026-06-05"
+
+  - name: get_bill_summary_unauthenticated_error
+    tool: get_bill_summary
+    args: {}
+    variables:
+      account_id: "ACC-001"
+      auth_status: "unauthenticated"
+    expectations:
+      - path: "$.result.status"
+        value: "error"
+      - path: "$.result.error"
+        value: "Bill lookup requires an authenticated session."
+
+  # ---------------------------------------------------------------------------
+  # get_billing_details (arg: period; reads auth_status)
+  # ---------------------------------------------------------------------------
+
+  - name: get_billing_details_happy_path
+    tool: get_billing_details
+    args:
+      period: "2026-04"
+    variables:
+      auth_status: "authenticated"
+    expectations:
+      - path: "$.result.status"
+        value: "success"
+      - path: "$.result.period"
+        value: "2026-04"
+      - path: "$.result.total"
+        value: "$78.45"
+
+  - name: get_billing_details_missing_period
+    tool: get_billing_details
+    args:
+      period: ""
+    variables:
+      auth_status: "authenticated"
+    expectations:
+      - path: "$.result.status"
+        value: "error"
+      - path: "$.result.error"
+        value: "period is required (format YYYY-MM)."
+
+  - name: get_billing_details_unauthenticated_error
+    tool: get_billing_details
+    args:
+      period: "2026-04"
+    variables:
+      auth_status: "unauthenticated"
+    expectations:
+      - path: "$.result.status"
+        value: "error"
+      - path: "$.result.error"
+        value: "Bill details require an authenticated session."
+
+  # ---------------------------------------------------------------------------
+  # submit_bill_dispute (args: period, line_item, amount, reason; reads auth_status)
+  # ---------------------------------------------------------------------------
+
+  - name: submit_bill_dispute_happy_path
+    tool: submit_bill_dispute
+    args:
+      period: "2026-04"
+      line_item: "Device installment"
+      amount: "$12.45"
+      reason: "Charge should not apply during contract hold"
+    variables:
+      account_id: "ACC-001"
+      auth_status: "authenticated"
+    expectations:
+      - path: "$.result.status"
+        value: "success"
+      - path: "$.result.case_id"
+        value: "DSP-001-202604"
+      - path: "$.result.sla_business_days"
+        value: 5
+
+  - name: submit_bill_dispute_missing_required_args
+    tool: submit_bill_dispute
+    args:
+      period: ""
+      line_item: ""
+      amount: ""
+      reason: ""
+    variables:
+      account_id: "ACC-001"
+      auth_status: "authenticated"
+    expectations:
+      - path: "$.result.status"
+        value: "error"
+      - path: "$.result.error"
+        value: "period and line_item are required."
+
+  - name: submit_bill_dispute_unauthenticated_error
+    tool: submit_bill_dispute
+    args:
+      period: "2026-04"
+      line_item: "Device installment"
+      amount: "$12.45"
+      reason: "Incorrect charge"
+    variables:
+      account_id: "ACC-001"
+      auth_status: "unauthenticated"
+    expectations:
+      - path: "$.result.status"
+        value: "error"
+      - path: "$.result.error"
+        value: "Disputes require an authenticated session."
+
+  # ---------------------------------------------------------------------------
+  # toggle_autopay (arg: desired_state; reads auth_status)
+  # ---------------------------------------------------------------------------
+
+  - name: toggle_autopay_enable_happy_path
+    tool: toggle_autopay
+    args:
+      desired_state: "on"
+    variables:
+      auth_status: "authenticated"
+    expectations:
+      - path: "$.result.status"
+        value: "success"
+      - path: "$.result.autopay_enabled"
+        value: true
+      - path: "$.result.new_status"
+        value: "on"
+
+  - name: toggle_autopay_invalid_desired_state
+    tool: toggle_autopay
+    args:
+      desired_state: "maybe"
+    variables:
+      auth_status: "authenticated"
+    expectations:
+      - path: "$.result.status"
+        value: "error"
+      - path: "$.result.error"
+        value: "desired_state must be 'on' or 'off'."
+
+  - name: toggle_autopay_unauthenticated_error
+    tool: toggle_autopay
+    args:
+      desired_state: "on"
+    variables:
+      auth_status: "unauthenticated"
+    expectations:
+      - path: "$.result.status"
+        value: "error"
+      - path: "$.result.error"
+        value: "Autopay changes require an authenticated session."
+
+  # ---------------------------------------------------------------------------
+  # get_payment_methods (no required args; reads auth_status)
+  # ---------------------------------------------------------------------------
+
+  - name: get_payment_methods_happy_path
+    tool: get_payment_methods
+    args: {}
+    variables:
+      auth_status: "authenticated"
+    expectations:
+      - path: "$.result.status"
+        value: "success"
+      - path: "$.result.methods[0].id"
+        value: "pm_1"
+      - path: "$.result.methods[0].brand"
+        value: "Visa"
+
+  - name: get_payment_methods_unauthenticated_error
+    tool: get_payment_methods
+    args: {}
+    variables:
+      auth_status: "unauthenticated"
+    expectations:
+      - path: "$.result.status"
+        value: "error"
+      - path: "$.result.error"
+        value: "Payment methods require an authenticated session."
+
+  # ---------------------------------------------------------------------------
+  # process_payment (args: amount, payment_method_id; reads auth_status, account_id)
+  # ---------------------------------------------------------------------------
+
+  - name: process_payment_happy_path
+    tool: process_payment
+    args:
+      amount: "$78.45"
+      payment_method_id: "pm_1"
+    variables:
+      account_id: "ACC-001"
+      auth_status: "authenticated"
+    expectations:
+      - path: "$.result.status"
+        value: "success"
+      - path: "$.result.confirmation_number"
+        value: "PAY-001-0001"
+      - path: "$.result.amount"
+        value: "$78.45"
+
+  - name: process_payment_declined_simulation
+    tool: process_payment
+    args:
+      amount: "$78.45"
+      payment_method_id: "pm_fail"
+    variables:
+      account_id: "ACC-001"
+      auth_status: "authenticated"
+    expectations:
+      - path: "$.result.status"
+        value: "error"
+      - path: "$.result.error"
+        value: "Payment declined by processor."
+
+  - name: process_payment_unauthenticated_error
+    tool: process_payment
+    args:
+      amount: "$78.45"
+      payment_method_id: "pm_1"
+    variables:
+      account_id: "ACC-001"
+      auth_status: "unauthenticated"
+    expectations:
+      - path: "$.result.status"
+        value: "error"
+      - path: "$.result.error"
+        value: "Payments require an authenticated session."
+
+  # ---------------------------------------------------------------------------
+  # check_outage_status (arg: zip_code; no auth requirement)
+  # ---------------------------------------------------------------------------
+
+  - name: check_outage_status_active_outage
+    tool: check_outage_status
+    args:
+      zip_code: "94110"
+    variables: {}
+    expectations:
+      - path: "$.result.status"
+        value: "success"
+      - path: "$.result.outage"
+        value: true
+      - path: "$.result.zip_code"
+        value: "94110"
+      - path: "$.result.eta_to_restore"
+        value: "2026-05-17T18:30:00Z"
+
+  - name: check_outage_status_no_outage
+    tool: check_outage_status
+    args:
+      zip_code: "90210"
+    variables: {}
+    expectations:
+      - path: "$.result.status"
+        value: "success"
+      - path: "$.result.outage"
+        value: false
+      - path: "$.result.zip_code"
+        value: "90210"
+
+  - name: check_outage_status_missing_zip_code
+    tool: check_outage_status
+    args:
+      zip_code: ""
+    variables: {}
+    expectations:
+      - path: "$.result.status"
+        value: "error"
+      - path: "$.result.error"
+        value: "zip_code is required."
+
+  # ---------------------------------------------------------------------------
+  # run_line_diagnostic (arg: mode; reads auth_status)
+  # ---------------------------------------------------------------------------
+
+  - name: run_line_diagnostic_happy_path
+    tool: run_line_diagnostic
+    args:
+      mode: ""
+    variables:
+      account_id: "ACC-001"
+      auth_status: "authenticated"
+    expectations:
+      - path: "$.result.status"
+        value: "success"
+      - path: "$.result.diagnostic_passed"
+        value: true
+      - path: "$.result.signal_strength_dbm"
+        value: -78
+
+  - name: run_line_diagnostic_fail_mode
+    tool: run_line_diagnostic
+    args:
+      mode: "fail"
+    variables:
+      account_id: "ACC-001"
+      auth_status: "authenticated"
+    expectations:
+      - path: "$.result.status"
+        value: "success"
+      - path: "$.result.diagnostic_passed"
+        value: false
+      - path: "$.result.issue"
+        value: "Signal degraded on tower segment 12-B."
+
+  - name: run_line_diagnostic_unauthenticated_error
+    tool: run_line_diagnostic
+    args:
+      mode: ""
+    variables:
+      auth_status: "unauthenticated"
+    expectations:
+      - path: "$.result.status"
+        value: "error"
+      - path: "$.result.error"
+        value: "Diagnostics require an authenticated session."
+
+  # ---------------------------------------------------------------------------
+  # schedule_technician (args: service_address, preferred_date; reads auth_status, account_id)
+  # ---------------------------------------------------------------------------
+
+  - name: schedule_technician_happy_path
+    tool: schedule_technician
+    args:
+      service_address: "123 Main St, San Francisco, CA 94110"
+      preferred_date: "2026-06-10"
+    variables:
+      account_id: "ACC-001"
+      auth_status: "authenticated"
+    expectations:
+      - path: "$.result.status"
+        value: "success"
+      - path: "$.result.appointment_id"
+        value: "APT-001-20260610"
+      - path: "$.result.scheduled_date"
+        value: "2026-06-10"
+      - path: "$.result.scheduled_window"
+        value: "10:00-14:00 local"
+
+  - name: schedule_technician_missing_required_args
+    tool: schedule_technician
+    args:
+      service_address: ""
+      preferred_date: ""
+    variables:
+      account_id: "ACC-001"
+      auth_status: "authenticated"
+    expectations:
+      - path: "$.result.status"
+        value: "error"
+      - path: "$.result.error"
+        value: "service_address and preferred_date are required."
+
+  - name: schedule_technician_unauthenticated_error
+    tool: schedule_technician
+    args:
+      service_address: "123 Main St, San Francisco, CA 94110"
+      preferred_date: "2026-06-10"
+    variables:
+      auth_status: "unauthenticated"
+    expectations:
+      - path: "$.result.status"
+        value: "error"
+      - path: "$.result.error"
+        value: "Tech scheduling requires an authenticated session."
+
+  # ---------------------------------------------------------------------------
+  # get_usage_summary (no required args; reads auth_status)
+  # ---------------------------------------------------------------------------
+
+  - name: get_usage_summary_happy_path
+    tool: get_usage_summary
+    args: {}
+    variables:
+      auth_status: "authenticated"
+    expectations:
+      - path: "$.result.status"
+        value: "success"
+      - path: "$.result.period"
+        value: "2026-05"
+      - path: "$.result.data_gb_used"
+        value: 18.4
+      - path: "$.result.voice_minutes_used"
+        value: 312
+
+  - name: get_usage_summary_unauthenticated_error
+    tool: get_usage_summary
+    args: {}
+    variables:
+      auth_status: "unauthenticated"
+    expectations:
+      - path: "$.result.status"
+        value: "error"
+      - path: "$.result.error"
+        value: "Usage summary requires an authenticated session."
+
+  # ---------------------------------------------------------------------------
+  # switch_plan (arg: target_plan; reads auth_status)
+  # ---------------------------------------------------------------------------
+
+  - name: switch_plan_happy_path
+    tool: switch_plan
+    args:
+      target_plan: "Unlimited Pro"
+    variables:
+      auth_status: "authenticated"
+    expectations:
+      - path: "$.result.status"
+        value: "success"
+      - path: "$.result.new_plan"
+        value: "Unlimited Pro"
+      - path: "$.result.effective_date"
+        value: "2026-06-01"
+
+  - name: switch_plan_invalid_plan_name
+    tool: switch_plan
+    args:
+      target_plan: "SuperDeluxe Unlimited"
+    variables:
+      auth_status: "authenticated"
+    expectations:
+      - path: "$.result.status"
+        value: "error"
+      - path: "$.result.error"
+        value: "Unknown plan: SuperDeluxe Unlimited"
+
+  - name: switch_plan_unauthenticated_error
+    tool: switch_plan
+    args:
+      target_plan: "Unlimited Pro"
+    variables:
+      auth_status: "unauthenticated"
+    expectations:
+      - path: "$.result.status"
+        value: "error"
+      - path: "$.result.error"
+        value: "Plan changes require an authenticated session."
+
+  # ---------------------------------------------------------------------------
+  # activate_roaming (arg: country; reads auth_status)
+  # ---------------------------------------------------------------------------
+
+  - name: activate_roaming_happy_path
+    tool: activate_roaming
+    args:
+      country: "France"
+    variables:
+      auth_status: "authenticated"
+    expectations:
+      - path: "$.result.status"
+        value: "success"
+      - path: "$.result.roaming_enabled"
+        value: true
+      - path: "$.result.country"
+        value: "France"
+      - path: "$.result.effective_immediately"
+        value: true
+
+  - name: activate_roaming_missing_country
+    tool: activate_roaming
+    args:
+      country: ""
+    variables:
+      auth_status: "authenticated"
+    expectations:
+      - path: "$.result.status"
+        value: "error"
+      - path: "$.result.error"
+        value: "country is required."
+
+  - name: activate_roaming_unauthenticated_error
+    tool: activate_roaming
+    args:
+      country: "France"
+    variables:
+      auth_status: "unauthenticated"
+    expectations:
+      - path: "$.result.status"
+        value: "error"
+      - path: "$.result.error"
+        value: "Roaming changes require an authenticated session."
+
+  # ---------------------------------------------------------------------------
+  # check_upgrade_eligibility (no required args; reads auth_status, account_tier)
+  # ---------------------------------------------------------------------------
+
+  - name: check_upgrade_eligibility_gold_tier_eligible
+    tool: check_upgrade_eligibility
+    args: {}
+    variables:
+      account_id: "ACC-001"
+      auth_status: "authenticated"
+      account_tier: "Gold"
+    expectations:
+      - path: "$.result.status"
+        value: "success"
+      - path: "$.result.eligible_now"
+        value: true
+      - path: "$.result.trade_in_estimate"
+        value: "$280.00"
+
+  - name: check_upgrade_eligibility_standard_tier_not_eligible
+    tool: check_upgrade_eligibility
+    args: {}
+    variables:
+      account_id: "ACC-001"
+      auth_status: "authenticated"
+      account_tier: "Standard"
+    expectations:
+      - path: "$.result.status"
+        value: "success"
+      - path: "$.result.eligible_now"
+        value: false
+      - path: "$.result.next_eligible_date"
+        value: "2026-11-01"
+
+  - name: check_upgrade_eligibility_unauthenticated_error
+    tool: check_upgrade_eligibility
+    args: {}
+    variables:
+      account_id: "ACC-001"
+      auth_status: "unauthenticated"
+    expectations:
+      - path: "$.result.status"
+        value: "error"
+      - path: "$.result.error"
+        value: "Upgrade eligibility requires an authenticated session."
+
+  # ---------------------------------------------------------------------------
+  # check_imei (arg: imei; no auth requirement)
+  # ---------------------------------------------------------------------------
+
+  - name: check_imei_valid_imei_happy_path
+    tool: check_imei
+    args:
+      imei: "356938035643809"
+    variables: {}
+    expectations:
+      - path: "$.result.status"
+        value: "success"
+      - path: "$.result.compatible"
+        value: true
+      - path: "$.result.unlock_eligible"
+        value: true
+      - path: "$.result.reason"
+        value: "Device cleared on network registry."
+
+  - name: check_imei_wrong_length_error
+    tool: check_imei
+    args:
+      imei: "12345"
+    variables: {}
+    expectations:
+      - path: "$.result.status"
+        value: "error"
+      - path: "$.result.error"
+        value: "IMEI must be exactly 15 digits."
+
+  - name: check_imei_missing_imei_error
+    tool: check_imei
+    args:
+      imei: ""
+    variables: {}
+    expectations:
+      - path: "$.result.status"
+        value: "error"
+      - path: "$.result.error"
+        value: "imei is required."
+
+  # ---------------------------------------------------------------------------
+  # create_escalation_ticket (args: reason, topic; reads account_id from state)
+  # ---------------------------------------------------------------------------
+
+  - name: create_escalation_ticket_happy_path
+    tool: create_escalation_ticket
+    args:
+      reason: "Customer requested human agent"
+      topic: "billing"
+    variables:
+      account_id: "ACC-001"
+    expectations:
+      - path: "$.result.status"
+        value: "success"
+      - path: "$.result.ticket_id"
+        value: "ESC-001-0001"
+      - path: "$.result.reason"
+        value: "Customer requested human agent"
+      - path: "$.result.queue"
+        value: "billing"
+
+  - name: create_escalation_ticket_missing_reason_error
+    tool: create_escalation_ticket
+    args:
+      reason: ""
+      topic: "general"
+    variables:
+      account_id: "ACC-001"
+    expectations:
+      - path: "$.result.status"
+        value: "error"
+      - path: "$.result.error"
+        value: "reason is required."
+
+  - name: create_escalation_ticket_fallback_to_session_state
+    tool: create_escalation_ticket
+    args:
+      reason: ""
+      topic: ""
+    variables:
+      account_id: "ACC-001"
+      _escalation_reason: "Payment failure — customer escalated"
+      _escalation_topic: "payments"
+    expectations:
+      - path: "$.result.status"
+        value: "success"
+      - path: "$.result.ticket_id"
+        value: "ESC-001-0001"
+      - path: "$.result.queue"
+        value: "payments"

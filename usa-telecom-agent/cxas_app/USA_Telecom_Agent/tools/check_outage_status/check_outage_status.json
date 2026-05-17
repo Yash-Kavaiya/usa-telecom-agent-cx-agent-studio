@@ -1,0 +1,10 @@
+{
+  "name": "check_outage_status",
+  "pythonFunction": {
+    "name": "check_outage_status",
+    "pythonCode": "tools/check_outage_status/python_function/python_code.py",
+    "description": "Check whether the given ZIP has a known outage."
+  },
+  "executionType": "SYNCHRONOUS",
+  "displayName": "check_outage_status"
+}

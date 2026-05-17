@@ -1,0 +1,10 @@
+{
+  "name": "get_roaming_rates",
+  "pythonFunction": {
+    "name": "get_roaming_rates",
+    "pythonCode": "tools/get_roaming_rates/python_function/python_code.py",
+    "description": "Return rates for the requested country."
+  },
+  "executionType": "SYNCHRONOUS",
+  "displayName": "get_roaming_rates"
+}

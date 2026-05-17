@@ -1,0 +1,9 @@
+{
+  "name": "billing_agent",
+  "displayName": "billing_agent",
+  "instruction": "agents/billing_agent/instruction.txt",
+  "tools": ["get_bill_summary", "get_billing_details", "set_session_state", "submit_bill_dispute", "toggle_autopay"],
+  "beforeModelCallbacks": [{
+    "pythonCode": "agents/billing_agent/before_model_callbacks/before_model_callbacks_01/python_code.py"
+  }]
+}

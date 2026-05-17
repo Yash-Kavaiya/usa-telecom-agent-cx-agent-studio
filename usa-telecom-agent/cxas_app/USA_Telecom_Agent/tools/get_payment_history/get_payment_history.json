@@ -1,0 +1,10 @@
+{
+  "name": "get_payment_history",
+  "pythonFunction": {
+    "name": "get_payment_history",
+    "pythonCode": "tools/get_payment_history/python_function/python_code.py",
+    "description": "Return the last six payments for the authenticated caller (mock)."
+  },
+  "executionType": "SYNCHRONOUS",
+  "displayName": "get_payment_history"
+}

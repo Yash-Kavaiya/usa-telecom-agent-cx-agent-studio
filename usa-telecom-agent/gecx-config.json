@@ -1,0 +1,11 @@
+{
+  "gcp_project_id": "gen-ai-guru-gdg-pune",
+  "location": "us",
+  "app_name": "USA_Telecom_Agent",
+  "deployed_app_id": "3e0fe8dc-ee96-4c8f-884c-4d4337548299",
+  "app_dir": "cxas_app/",
+  "model": "gemini-3.1-flash-live",
+  "modality": "audio",
+  "default_channel": "audio",
+  "gcs_bucket": "gs://gen-ai-guru-gdg-pune-audio-evals"
+}

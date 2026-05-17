@@ -1,0 +1,10 @@
+{
+  "name": "submit_bill_dispute",
+  "pythonFunction": {
+    "name": "submit_bill_dispute",
+    "pythonCode": "tools/submit_bill_dispute/python_function/python_code.py",
+    "description": "Open a dispute case; returns case ID and SLA window."
+  },
+  "executionType": "SYNCHRONOUS",
+  "displayName": "submit_bill_dispute"
+}

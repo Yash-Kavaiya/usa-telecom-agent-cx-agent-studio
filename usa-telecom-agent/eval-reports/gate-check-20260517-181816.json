@@ -1,0 +1,68 @@
+{
+  "app_name": "projects/gen-ai-guru-gdg-pune/locations/us/apps/3e0fe8dc-ee96-4c8f-884c-4d4337548299",
+  "timestamp": "2026-05-17T12:48:16.260210Z",
+  "gates": [
+    {
+      "gate": 1,
+      "name": "Pull, Lint and Push",
+      "status": "fail",
+      "findings": [
+        {
+          "step": "lint",
+          "stdout": "ols array\n  [E] USA_Telecom_Agent\\app.json [A006] Local tool 'detect_channel' is not listed in the app.json tools array\n  [E] USA_Telecom_Agent\\app.json [A006] Local tool 'get_available_plans' is not listed in the app.json tools array\n  [E] USA_Telecom_Agent\\app.json [A006] Local tool 'get_bill_summary' is not listed in the app.json tools array\n  [E] USA_Telecom_Agent\\app.json [A006] Local tool 'get_billing_details' is not listed in the app.json tools array\n  [E] USA_Telecom_Agent\\app.json [A006] Local tool 'get_device_catalog' is not listed in the app.json tools array\n  [E] USA_Telecom_Agent\\app.json [A006] Local tool 'get_payment_history' is not listed in the app.json tools array\n  [E] USA_Telecom_Agent\\app.json [A006] Local tool 'get_payment_methods' is not listed in the app.json tools array\n  [E] USA_Telecom_Agent\\app.json [A006] Local tool 'get_roaming_rates' is not listed in the app.json tools array\n  [E] USA_Telecom_Agent\\app.json [A006] Local tool 'get_roaming_status' is not listed in the app.json tools array\n  [E] USA_Telecom_Agent\\app.json [A006] Local tool 'get_usage_summary' is not listed in the app.json tools array\n  [E] USA_Telecom_Agent\\app.json [A006] Local tool 'process_payment' is not listed in the app.json tools array\n  [E] USA_Telecom_Agent\\app.json [A006] Local tool 'run_line_diagnostic' is not listed in the app.json tools array\n  [E] USA_Telecom_Agent\\app.json [A006] Local tool 'schedule_technician' is not listed in the app.json tools array\n  [E] USA_Telecom_Agent\\app.json [A006] Local tool 'set_session_state' is not listed in the app.json tools array\n  [E] USA_Telecom_Agent\\app.json [A006] Local tool 'submit_bill_dispute' is not listed in the app.json tools array\n  [E] USA_Telecom_Agent\\app.json [A006] Local tool 'switch_plan' is not listed in the app.json tools array\n  [E] USA_Telecom_Agent\\app.json [A006] Local tool 'toggle_autopay' is not listed in the app.json tools array\n\n  23 error(s), 0 warning(s), 0 info\n\nLint FAILED with 23 error(s).\n",
+          "stderr": ""
+        }
+      ],
+      "warnings": [
+        "Initial lint found violations \u2014 fix locally then push"
+      ],
+      "error": "Lint not clean \u2014 run cxas lint and fix violations before continuing"
+    },
+    {
+      "gate": 2,
+      "name": "Agent hierarchy",
+      "status": "fail",
+      "findings": [],
+      "warnings": [],
+      "error": "Failed to fetch agents: Common.__init__() got an unexpected keyword argument 'user_agent_extension'"
+    },
+    {
+      "gate": 3,
+      "name": "Tool associations",
+      "status": "fail",
+      "findings": [],
+      "warnings": [],
+      "error": "Failed to fetch tools/agents: Common.__init__() got an unexpected keyword argument 'user_agent_extension'"
+    },
+    {
+      "gate": 4,
+      "name": "Callback inventory + test discovery",
+      "status": "fail",
+      "findings": [],
+      "warnings": [],
+      "error": "Failed to fetch callbacks: Common.__init__() got an unexpected keyword argument 'user_agent_extension'"
+    },
+    {
+      "gate": 5,
+      "name": "Single-turn smoke test",
+      "status": "fail",
+      "findings": [],
+      "warnings": [],
+      "error": "Smoke test failed: Common.__init__() got an unexpected keyword argument 'user_agent_extension'"
+    },
+    {
+      "gate": 6,
+      "name": "Multi-turn smoke test",
+      "status": "skipped",
+      "findings": [],
+      "warnings": [],
+      "error": null
+    }
+  ],
+  "overall": {
+    "passed": 0,
+    "failed": 5,
+    "skipped": 1,
+    "all_pass": false
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "name": "device_agent",
+  "displayName": "device_agent",
+  "instruction": "agents/device_agent/instruction.txt",
+  "tools": ["check_imei", "check_upgrade_eligibility", "get_device_catalog", "set_session_state"],
+  "beforeModelCallbacks": [{
+    "pythonCode": "agents/device_agent/before_model_callbacks/before_model_callbacks_01/python_code.py"
+  }]
+}

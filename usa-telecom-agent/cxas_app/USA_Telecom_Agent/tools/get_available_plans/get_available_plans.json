@@ -1,0 +1,10 @@
+{
+  "name": "get_available_plans",
+  "pythonFunction": {
+    "name": "get_available_plans",
+    "pythonCode": "tools/get_available_plans/python_function/python_code.py",
+    "description": "Return mock plan catalog."
+  },
+  "executionType": "SYNCHRONOUS",
+  "displayName": "get_available_plans"
+}

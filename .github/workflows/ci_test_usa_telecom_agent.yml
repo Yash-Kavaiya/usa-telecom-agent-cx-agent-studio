@@ -1,0 +1,59 @@
+name: "CI Test — USA Telecom Agent"
+
+# Runs on every PR touching the agent, and is called by the deploy workflow.
+on:
+  pull_request:
+    paths:
+      - "usa-telecom-agent/**"
+  workflow_call:
+
+env:
+  PROJECT_ID: gen-ai-guru-gdg-pune
+  LOCATION: us
+  APP_DIR: usa-telecom-agent/cxas_app/USA_Telecom_Agent
+
+jobs:
+  test-usa-telecom-agent:
+    name: cxas ci-test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      # Authenticate first — needed for gsutil to download the CLI wheel.
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GOOGLE_CREDENTIALS }}
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Install cxas-scrapi
+        run: |
+          pip install --upgrade pip
+          # CES client library (prerequisite)
+          wget -q https://storage.googleapis.com/gassets-api-ai/ces-client-libraries/v1beta/ces-v1beta-py.tar
+          pip install ces-v1beta-py.tar --quiet
+          rm ces-v1beta-py.tar
+          # cxas-scrapi CLI wheel from GCS
+          gsutil cp "gs://cxas-scrapi-github/cxas_scrapi-*.whl" .
+          pip install cxas_scrapi-*.whl --quiet
+          rm cxas_scrapi-*.whl
+
+      - name: Run CXAS CI Tests
+        run: |
+          cxas ci-test \
+            --app-dir "${{ env.APP_DIR }}" \
+            --project-id "${{ env.PROJECT_ID }}" \
+            --location "${{ env.LOCATION }}" \
+            --display-name "[CI] PR-${{ github.event.pull_request.number }} USA_Telecom_Agent"

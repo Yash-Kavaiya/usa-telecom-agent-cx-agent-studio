@@ -1,0 +1,10 @@
+{
+  "name": "check_upgrade_eligibility",
+  "pythonFunction": {
+    "name": "check_upgrade_eligibility",
+    "pythonCode": "tools/check_upgrade_eligibility/python_function/python_code.py",
+    "description": "Return mock upgrade eligibility based on account tier."
+  },
+  "executionType": "SYNCHRONOUS",
+  "displayName": "check_upgrade_eligibility"
+}

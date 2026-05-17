@@ -1,0 +1,10 @@
+{
+  "name": "toggle_autopay",
+  "pythonFunction": {
+    "name": "toggle_autopay",
+    "pythonCode": "tools/toggle_autopay/python_function/python_code.py",
+    "description": "Enable or disable autopay. desired_state in {\u0027on\u0027, \u0027off\u0027}."
+  },
+  "executionType": "SYNCHRONOUS",
+  "displayName": "toggle_autopay"
+}

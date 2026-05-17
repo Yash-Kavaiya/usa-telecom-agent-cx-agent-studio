@@ -1,0 +1,10 @@
+{
+  "name": "get_billing_details",
+  "pythonFunction": {
+    "name": "get_billing_details",
+    "pythonCode": "tools/get_billing_details/python_function/python_code.py",
+    "description": "Return mock line-item breakdown for the requested billing period."
+  },
+  "executionType": "SYNCHRONOUS",
+  "displayName": "get_billing_details"
+}

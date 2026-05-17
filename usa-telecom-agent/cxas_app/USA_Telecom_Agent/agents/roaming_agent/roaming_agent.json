@@ -1,0 +1,9 @@
+{
+  "name": "roaming_agent",
+  "displayName": "roaming_agent",
+  "instruction": "agents/roaming_agent/instruction.txt",
+  "tools": ["activate_roaming", "get_roaming_rates", "get_roaming_status", "set_session_state"],
+  "beforeModelCallbacks": [{
+    "pythonCode": "agents/roaming_agent/before_model_callbacks/before_model_callbacks_01/python_code.py"
+  }]
+}

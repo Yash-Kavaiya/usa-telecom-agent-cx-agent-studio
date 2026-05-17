@@ -1,0 +1,9 @@
+{
+  "name": "escalation_agent",
+  "displayName": "escalation_agent",
+  "instruction": "agents/escalation_agent/instruction.txt",
+  "tools": ["create_escalation_ticket", "end_session"],
+  "afterModelCallbacks": [{
+    "pythonCode": "agents/escalation_agent/after_model_callbacks/after_model_callbacks_01/python_code.py"
+  }]
+}

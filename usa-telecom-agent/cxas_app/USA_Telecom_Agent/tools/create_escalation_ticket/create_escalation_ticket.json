@@ -1,0 +1,10 @@
+{
+  "name": "create_escalation_ticket",
+  "pythonFunction": {
+    "name": "create_escalation_ticket",
+    "pythonCode": "tools/create_escalation_ticket/python_function/python_code.py",
+    "description": "Create a mock escalation ticket; returns ticket number."
+  },
+  "executionType": "SYNCHRONOUS",
+  "displayName": "create_escalation_ticket"
+}

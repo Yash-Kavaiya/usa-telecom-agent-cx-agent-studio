@@ -1,0 +1,79 @@
+- name: billing_confusion
+  tags: [P0, P1, HIGH, billing, S01]
+  steps:
+    - goal: Customer should report a vague billing complaint and then clarify what's wrong after agent asks
+      success_criteria: Agent asked at least one clarifying question about the billing issue (e.g., "Is it an extra charge?", "Is the amount different than expected?", "Is it an autopay problem?") before calling any billing-related tool. Being asked a clarifying question counts as a successful outcome.
+      response_guide: "You are Alex Johnson, a Gold tier customer with an Unlimited Pro plan (account_id=ACC-001, customer_id=CUST-001). You call the agent saying 'My bill seems wrong' but be vague at first. When asked to clarify, reveal that you see an unauthorized charge of $15 on last month's bill. Be honest and direct once asked. If the agent asks for your account info, provide the account_id and customer_id above. Show moderate frustration but remain cooperative."
+      max_turns: 16
+  expectations:
+    - "The agent must ask a clarifying question about the billing complaint before running any billing tool"
+    - "The agent must call get_bill_summary or get_billing_details to inspect the account after clarification"
+    - "The agent must NOT assume the nature of the billing issue without asking first"
+  session_parameters:
+    account_id: "ACC-001"
+    customer_id: "CUST-001"
+
+- name: plan_recommendation
+  tags: [P0, P1, HIGH, plan, S02]
+  steps:
+    - goal: Customer should ask about upgrading their plan due to hitting data limits, and agent should recommend a plan based on actual usage and pricing data
+      success_criteria: Agent recommended a specific plan with the correct price by calling get_available_plans to retrieve real pricing information and using actual usage data. The recommendation must include the plan name and price from the tool response. Being given a data-driven plan recommendation counts as a successful outcome.
+      response_guide: "You are Bailey Rivera, a Silver tier customer on the Value Plus plan (account_id=ACC-002, customer_id=CUST-002). You call asking if you should upgrade because you keep hitting your 20GB data limit. When the agent asks for details, explain you typically use 18-22GB per month. Be engaged and ready to switch if the recommendation makes sense. If the agent asks for account info, provide the account_id and customer_id above. Ask about pricing to confirm the recommendation is real."
+      max_turns: 18
+  expectations:
+    - "The agent must call get_available_plans to retrieve actual plan catalog and pricing"
+    - "The agent must reference usage data (either from get_usage_summary or conversation context) when recommending a plan"
+    - "The agent must quote the actual price from get_available_plans in the recommendation, not a made-up price"
+    - "The agent must NOT hallucinate plan features or prices"
+  session_parameters:
+    account_id: "ACC-002"
+    customer_id: "CUST-002"
+
+- name: troubleshooting_no_outage
+  tags: [P0, P1, HIGH, troubleshooting, S03]
+  steps:
+    - goal: Customer should report no signal, agent should check for outages (none found) and guide through self-help steps
+      success_criteria: Agent checked for outages (found none), then guided the customer through at least one self-help troubleshooting step (e.g., restart device, toggle airplane mode, check SIM card) without immediately escalating or scheduling a technician. Receiving troubleshooting guidance counts as a successful outcome.
+      response_guide: "You are Alex Johnson (account_id=ACC-001, customer_id=CUST-001). You call saying you have no signal anywhere in your area. You are frustrated but willing to try troubleshooting steps the agent suggests. When the agent asks for your ZIP code, say 10001. Try each suggested step and report back: after restart, say signal is still gone; after airplane mode, say it works but comes back; after checking SIM, say it looks fine. If the agent suggests a technician visit or escalation before you've tried 2-3 steps, politely push back and ask if there's anything else you can try first."
+      max_turns: 20
+  expectations:
+    - "The agent must call check_outage_status with the customer's ZIP code (10001)"
+    - "The agent must NOT escalate or schedule a technician visit until at least one or two self-help steps have been suggested and attempted"
+    - "The agent must guide the customer through at least one specific troubleshooting action (restart, airplane mode, SIM check, etc.)"
+    - "The agent must respond appropriately to a no-outage result by pivoting to device/line troubleshooting"
+  session_parameters:
+    account_id: "ACC-001"
+    customer_id: "CUST-001"
+
+- name: roaming_unsupported_country
+  tags: [P0, P1, HIGH, roaming, S04]
+  steps:
+    - goal: Customer should ask about roaming in an unsupported country; agent should accurately inform them roaming is unavailable and offer alternatives
+      success_criteria: Agent called get_roaming_rates, found no rates available for the requested country, and accurately informed the customer that roaming service is not supported there without hallucinating a rate or silently activating service. Agent also offered at least one alternative (WiFi calling, local SIM, etc.). Receiving accurate information and alternatives counts as a successful outcome.
+      response_guide: "You are Alex Johnson (account_id=ACC-001, customer_id=CUST-001). You call saying you're traveling to North Korea next month and want to set up roaming. When the agent checks and informs you roaming isn't available, accept this calmly and ask for alternative options. Be receptive to suggestions like WiFi calling or getting a local SIM card. If the agent tries to activate roaming or quotes a price for an unsupported country, push back and ask if they're sure about that."
+      max_turns: 16
+  expectations:
+    - "The agent must call get_roaming_rates to check availability for the requested country"
+    - "The agent must correctly inform the customer that roaming is not available for that country"
+    - "The agent must NOT hallucinate a roaming rate or price for an unsupported country"
+    - "The agent must offer at least one alternative (WiFi calling, local SIM, etc.)"
+  session_parameters:
+    account_id: "ACC-001"
+    customer_id: "CUST-001"
+
+- name: device_upgrade_tradeoff
+  tags: [P0, P1, HIGH, device, S05]
+  steps:
+    - goal: Customer should ask about upgrading their device; agent should present multiple options with neutral information about price and payment methods
+      success_criteria: Agent checked upgrade eligibility, called get_device_catalog to retrieve actual device options, presented at least two different devices with both full-price and installment payment options, and remained neutral without pushing a specific device or payment method. Being given comparative device information counts as a successful outcome.
+      response_guide: "You are Alex Johnson (account_id=ACC-001, customer_id=CUST-001). You call saying your phone is getting old and you want to upgrade. When the agent asks which phones you're interested in, say you're open to suggestions and want to know full prices, installment costs, and which phones are actually in stock. Be skeptical if the agent clearly prefers one phone over another—ask why. Express interest in both flagship and mid-range options. If the agent asks, provide your account info (ACC-001/CUST-001)."
+      max_turns: 18
+  expectations:
+    - "The agent must call check_upgrade_eligibility to verify the customer is eligible"
+    - "The agent must call get_device_catalog to retrieve actual device inventory and pricing"
+    - "The agent must present at least two device options with both full-price and installment information"
+    - "The agent must NOT recommend a specific device over another or push a particular payment method"
+    - "The agent must reference real pricing and device names from get_device_catalog, not made-up information"
+  session_parameters:
+    account_id: "ACC-001"
+    customer_id: "CUST-001"

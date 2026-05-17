@@ -1,0 +1,10 @@
+{
+  "name": "run_line_diagnostic",
+  "pythonFunction": {
+    "name": "run_line_diagnostic",
+    "pythonCode": "tools/run_line_diagnostic/python_function/python_code.py",
+    "description": "Run a mock diagnostic. mode\u003d\u0027fail\u0027 to simulate a failed diagnostic."
+  },
+  "executionType": "SYNCHRONOUS",
+  "displayName": "run_line_diagnostic"
+}

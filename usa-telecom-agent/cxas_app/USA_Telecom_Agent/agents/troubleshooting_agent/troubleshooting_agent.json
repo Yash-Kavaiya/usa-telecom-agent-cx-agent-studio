@@ -1,0 +1,9 @@
+{
+  "name": "troubleshooting_agent",
+  "displayName": "troubleshooting_agent",
+  "instruction": "agents/troubleshooting_agent/instruction.txt",
+  "tools": ["check_outage_status", "run_line_diagnostic", "schedule_technician", "set_session_state"],
+  "beforeModelCallbacks": [{
+    "pythonCode": "agents/troubleshooting_agent/before_model_callbacks/before_model_callbacks_01/python_code.py"
+  }]
+}

@@ -1,0 +1,10 @@
+{
+  "name": "get_usage_summary",
+  "pythonFunction": {
+    "name": "get_usage_summary",
+    "pythonCode": "tools/get_usage_summary/python_function/python_code.py",
+    "description": "Return mock usage summary for the current billing period."
+  },
+  "executionType": "SYNCHRONOUS",
+  "displayName": "get_usage_summary"
+}

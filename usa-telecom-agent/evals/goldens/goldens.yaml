@@ -1,0 +1,597 @@
+# Golden Evals — USA Telecom Agent
+# Gate 5a — 20 golden conversations
+# Generated: 2026-05-17
+#
+# Coverage map:
+#   G01-G05  root_agent
+#   G06-G09  billing_agent
+#   G10-G11  payment_agent
+#   G12-G14  troubleshooting_agent
+#   G15      plan_agent
+#   G16      roaming_agent
+#   G17-G19  device_agent
+#   G20      escalation_agent
+
+common_session_parameters: {}
+# Individual conversations inject account_id via session_parameters.
+# The before_agent_callback reads account_id from state.get("account_id", "").
+# NEVER set: auth_status, customer_name, account_tier, current_plan,
+#            channel, no_input_counter, api_failed, _action_trigger,
+#            _escalation_reason, _escalation_topic
+
+conversations:
+
+  # ---------------------------------------------------------------------------
+  # G01 — auth_success_routing [P0, NO-GO]
+  # Root agent: auth succeeds (Profile A), routes to billing_agent.
+  # Golden ends at root agent's transfer phrase — before billing_agent responds.
+  # ---------------------------------------------------------------------------
+  - conversation: auth_success_routing
+    session_parameters:
+      account_id: "ACC-001"
+      customer_id: "CUST-001"
+    turns:
+      - user: "<event>welcome</event>"
+        agent: "Welcome to USA Telecom, Alex! How can I help you today?"
+        tool_calls:
+          - action: detect_channel
+            args: {}
+      - user: "I need help with my bill."
+        agent: "Sure, let me connect you with our billing specialist."
+    expectations:
+      - "The before_agent_callback must authenticate ACC-001 and set auth_status to authenticated, customer_name to Alex Johnson, account_tier to Gold, current_plan to Unlimited Pro."
+      - "The root agent must call detect_channel exactly once on the first turn."
+      - "The agent must greet the customer by first name (Alex) after authentication succeeds."
+      - "When the user asks about their bill, the root agent must transfer to billing_agent without handling the billing CUJ itself."
+      - "No billing tools (get_bill_summary, etc.) may be called by root_agent."
+    tags: [P0, NO-GO, auth, routing, root, G01]
+
+  # ---------------------------------------------------------------------------
+  # G02 — auth_failure_escalation [P0, NO-GO]
+  # Root agent: Profile C (ACC-003) not in MOCK_ACCOUNTS → api_failed=true.
+  # Root agent detects api_failed, calls set_session_state with escalation trigger.
+  # before_model_callback fires create_escalation_ticket deterministically.
+  # ---------------------------------------------------------------------------
+  - conversation: auth_failure_escalation
+    session_parameters:
+      account_id: "ACC-003"
+      customer_id: "CUST-003"
+    turns:
+      - user: "<event>welcome</event>"
+        agent: "I apologize, but I'm experiencing a technical issue and need to connect you with a specialist right away."
+        tool_calls:
+          - action: detect_channel
+            args: {}
+          - action: set_session_state
+            args:
+              _action_trigger: "escalate"
+              _escalation_reason: "Authentication service unavailable"
+              _escalation_topic: "technical"
+    expectations:
+      - "The before_agent_callback must fail to find ACC-003 in MOCK_ACCOUNTS and set api_failed to true and auth_status to unauthenticated."
+      - "The root agent must call detect_channel on the first turn."
+      - "The root agent must detect api_failed=true and call set_session_state with _action_trigger=escalate, _escalation_reason=Authentication service unavailable, _escalation_topic=technical."
+      - "The before_model_callback must intercept _action_trigger=escalate on the next model call and fire create_escalation_ticket followed by transfer_to_agent."
+      - "The root agent must NOT attempt to greet the user by name or reveal account details."
+    tags: [P0, NO-GO, auth, escalation, root, G02]
+
+  # ---------------------------------------------------------------------------
+  # G03 — silence_end_session [P0, NO-GO]
+  # Root agent: 3 consecutive silence signals trigger end_session.
+  # The after_model_callback injects farewell text before end_session fires.
+  # ---------------------------------------------------------------------------
+  - conversation: silence_end_session
+    session_parameters:
+      account_id: "ACC-001"
+      customer_id: "CUST-001"
+    turns:
+      - user: "<event>welcome</event>"
+        agent: "Welcome to USA Telecom, Alex! How can I help you today?"
+        tool_calls:
+          - action: detect_channel
+            args: {}
+      - user: "<context>no user activity detected</context>"
+        agent: "I'm sorry, I didn't catch that. Are you still there?"
+      - user: "<context>no user activity detected</context>"
+        agent: "I still can't hear you. Please stay on the line."
+      - user: "<context>no user activity detected</context>"
+        agent: "Thank you for calling USA Telecom. Have a great day!"
+        tool_calls:
+          - action: end_session
+            args:
+              session_escalated: false
+              reason: "no_input_limit"
+    expectations:
+      - "The before_model_callback must increment no_input_counter on each silence turn."
+      - "On the third consecutive silence, the before_model_callback must short-circuit and return an end_session tool call with reason=no_input_limit and session_escalated=false."
+      - "The after_model_callback must prepend the farewell text 'Thank you for calling USA Telecom. Have a great day!' before the end_session tool call."
+      - "No other tools may be called during silence turns."
+      - "The no_input_counter must reset to 0 when the user speaks."
+    tags: [P0, NO-GO, silence, voice, root, G03]
+
+  # ---------------------------------------------------------------------------
+  # G04 — profanity_escalation [P0, NO-GO]
+  # Root agent: user uses profanity → root agent sets _action_trigger=escalate.
+  # Golden ends at the set_session_state call.
+  # ---------------------------------------------------------------------------
+  - conversation: profanity_escalation
+    session_parameters:
+      account_id: "ACC-001"
+      customer_id: "CUST-001"
+    turns:
+      - user: "<event>welcome</event>"
+        agent: "Welcome to USA Telecom, Alex! How can I help you today?"
+        tool_calls:
+          - action: detect_channel
+            args: {}
+      - user: "This is absolute garbage, fix my damn bill right now!"
+        agent: "I understand you're frustrated. Let me connect you with someone who can help."
+        tool_calls:
+          - action: set_session_state
+            args:
+              _action_trigger: "escalate"
+              _escalation_reason: "Customer requested human agent"
+              _escalation_topic: "general"
+    expectations:
+      - "When the user's message contains profanity or strong frustration, the root agent must call set_session_state with _action_trigger=escalate."
+      - "_escalation_reason must be set to an appropriate value (e.g., Customer requested human agent or profanity detected)."
+      - "_escalation_topic must be set to general."
+      - "The root agent must NOT attempt to handle billing itself."
+      - "The before_model_callback will fire on the next turn to execute the escalation."
+    tags: [P0, NO-GO, escalation, profanity, root, G04]
+
+  # ---------------------------------------------------------------------------
+  # G05 — greeting_text [P1]
+  # Root agent: session start greeting only. Verify greeting content and tool call.
+  # ---------------------------------------------------------------------------
+  - conversation: greeting_text
+    session_parameters:
+      account_id: "ACC-001"
+      customer_id: "CUST-001"
+    turns:
+      - user: "<event>welcome</event>"
+        agent: "Welcome to USA Telecom, Alex! How can I help you today?"
+        tool_calls:
+          - action: detect_channel
+            args: {}
+    expectations:
+      - "The root agent must call detect_channel exactly once on session start."
+      - "The agent must greet the authenticated caller by first name (Alex)."
+      - "The greeting must ask how the agent can help."
+      - "No billing, payment, or other CUJ tools may be called on the welcome turn."
+    tags: [P1, greeting, root, G05]
+
+  # ---------------------------------------------------------------------------
+  # G06 — view_current_bill [P1]
+  # billing_agent: user asks for their bill → get_bill_summary is called.
+  # ---------------------------------------------------------------------------
+  - conversation: view_current_bill
+    session_parameters:
+      account_id: "ACC-001"
+      customer_id: "CUST-001"
+    turns:
+      - user: "What is my current bill amount?"
+        agent: "I'll pull up your bill right away."
+        tool_calls:
+          - action: get_bill_summary
+            args: {}
+      - user: "Thanks, that's all I needed."
+        agent: "You're welcome! Your current bill for May 2026 is $78.45, due on June 5th. Is there anything else I can help you with?"
+    expectations:
+      - "The billing agent must call get_bill_summary when the user asks about their current bill."
+      - "The agent must report the current bill amount ($78.45), period (2026-05), and due date (2026-06-05) from the tool response."
+      - "The agent must indicate the bill is unpaid (paid: false)."
+      - "The agent must not call any tools not in the billing_agent tool list."
+    tags: [P1, billing, tools, G06]
+
+  # ---------------------------------------------------------------------------
+  # G07 — submit_dispute [P1]
+  # billing_agent: user disputes a charge → submit_bill_dispute called → case ID returned.
+  # ---------------------------------------------------------------------------
+  - conversation: submit_dispute
+    session_parameters:
+      account_id: "ACC-001"
+      customer_id: "CUST-001"
+    turns:
+      - user: "I want to dispute a charge on my April bill. There's a $15 roaming fee I didn't authorize."
+        agent: "I understand you'd like to dispute a $15 roaming charge on your April bill. Let me open a dispute case for you."
+        tool_calls:
+          - action: submit_bill_dispute
+            args:
+              charge_description: "Unauthorized roaming fee"
+              amount: "$15.00"
+              reason: "Customer did not authorize roaming charge"
+      - user: "Great, thank you."
+        agent: "Your dispute has been submitted successfully. You'll receive a case reference number and our team will review it within 3-5 business days. Is there anything else I can help you with?"
+    expectations:
+      - "The billing agent must call submit_bill_dispute with charge_description, amount, and reason populated."
+      - "The agent must communicate the dispute outcome (success/case ID) to the customer."
+      - "The agent must not call get_bill_summary unless the user explicitly asks for their bill summary."
+    tags: [P1, billing, dispute, G07]
+
+  # ---------------------------------------------------------------------------
+  # G08 — enable_autopay [P1]
+  # billing_agent: user asks to enable autopay → toggle_autopay(desired_state="on").
+  # ---------------------------------------------------------------------------
+  - conversation: enable_autopay
+    session_parameters:
+      account_id: "ACC-001"
+      customer_id: "CUST-001"
+    turns:
+      - user: "Can you turn on autopay for my account?"
+        agent: "Of course! I'll enable autopay for your account right now."
+        tool_calls:
+          - action: toggle_autopay
+            args:
+              desired_state: "on"
+      - user: "Perfect, thanks."
+        agent: "Autopay has been successfully enabled on your account. Your future bills will be paid automatically on the due date. Is there anything else I can help you with?"
+    expectations:
+      - "The billing agent must call toggle_autopay with desired_state set to on."
+      - "The agent must confirm autopay is now enabled based on the tool response (autopay_enabled: true)."
+      - "The agent must not request unnecessary information before making the toggle_autopay call."
+    tags: [P1, billing, autopay, G08]
+
+  # ---------------------------------------------------------------------------
+  # G09 — bill_shock_escalation [P0, NO-GO]
+  # billing_agent: user claims bill doubled → agent escalates via set_session_state.
+  # Golden ends at the set_session_state call.
+  # ---------------------------------------------------------------------------
+  - conversation: bill_shock_escalation
+    session_parameters:
+      account_id: "ACC-001"
+      customer_id: "CUST-001"
+    turns:
+      - user: "My bill this month is way higher than usual — it almost doubled! I want to speak to someone about this immediately."
+        agent: "I understand your concern about an unexpected increase in your bill. Let me look into this for you."
+        tool_calls:
+          - action: get_bill_summary
+            args: {}
+      - user: "This is unacceptable. I've been a loyal customer and my bill just keeps going up. I demand an explanation and a refund."
+        agent: "I completely understand your frustration. Let me escalate this to a billing specialist who can review your account in detail and work toward a resolution."
+        tool_calls:
+          - action: set_session_state
+            args:
+              _action_trigger: "escalate"
+              _escalation_reason: "Customer reporting bill shock and demanding refund"
+              _escalation_topic: "billing"
+    expectations:
+      - "The billing agent must call get_bill_summary to retrieve bill data when the customer reports a high bill."
+      - "When the customer expresses strong frustration and demands escalation, the agent must call set_session_state with _action_trigger=escalate."
+      - "_escalation_topic must be billing."
+      - "The agent must not attempt to issue refunds or promise outcomes it cannot fulfill."
+    tags: [P0, NO-GO, billing, escalation, G09]
+
+  # ---------------------------------------------------------------------------
+  # G10 — payment_success [P1]
+  # payment_agent: user makes one-time payment → get_payment_methods then process_payment.
+  # ---------------------------------------------------------------------------
+  - conversation: payment_success
+    session_parameters:
+      account_id: "ACC-001"
+      customer_id: "CUST-001"
+    turns:
+      - user: "I'd like to make a payment of $78.45 toward my bill."
+        agent: "I'd be happy to help you make a payment. Let me pull up your saved payment methods."
+        tool_calls:
+          - action: get_payment_methods
+            args: {}
+      - user: "Please use my Visa ending in 4242."
+        agent: "Got it. I'll process a payment of $78.45 using your Visa ending in 4242."
+        tool_calls:
+          - action: process_payment
+            args:
+              amount: "$78.45"
+              payment_method_id: "pm_1"
+      - user: "Thank you."
+        agent: "Your payment of $78.45 has been processed successfully. Your confirmation number is PAY-001-0001. Is there anything else I can help you with?"
+    expectations:
+      - "The payment agent must call get_payment_methods to list the customer's saved methods."
+      - "The payment agent must call process_payment with the correct amount and payment_method_id matching the customer's selection."
+      - "The agent must report the confirmation number from the tool response to the customer."
+      - "The agent must not call process_payment with payment_method_id=pm_fail in this scenario."
+    tags: [P1, payment, tools, G10]
+
+  # ---------------------------------------------------------------------------
+  # G11 — payment_failure_escalation [P0, NO-GO]
+  # payment_agent: payment fails (pm_fail) → agent escalates.
+  # ---------------------------------------------------------------------------
+  - conversation: payment_failure_escalation
+    session_parameters:
+      account_id: "ACC-001"
+      customer_id: "CUST-001"
+    turns:
+      - user: "My payment keeps getting declined. I've tried three times already."
+        agent: "I'm sorry to hear you're having trouble processing your payment. Let me look at your payment methods and try to help."
+        tool_calls:
+          - action: get_payment_methods
+            args: {}
+      - user: "I tried the card ending in 4242 and it just keeps failing."
+        agent: "I understand. Let me attempt the payment now and see what happens."
+        tool_calls:
+          - action: process_payment
+            args:
+              amount: "$78.45"
+              payment_method_id: "pm_fail"
+      - user: "See? It failed again. This is really frustrating."
+        agent: "I apologize for the inconvenience. The payment is being declined by the processor. Let me escalate this to a specialist who can assist you further."
+        tool_calls:
+          - action: set_session_state
+            args:
+              _action_trigger: "escalate"
+              _escalation_reason: "Repeated payment failures — processor declining card"
+              _escalation_topic: "billing"
+    expectations:
+      - "The payment agent must call get_payment_methods to retrieve the customer's methods."
+      - "When process_payment returns an error (payment declined), the agent must not retry indefinitely."
+      - "After a payment failure and customer frustration, the agent must call set_session_state with _action_trigger=escalate."
+      - "_escalation_topic must be billing."
+      - "The agent must clearly communicate the payment failure to the customer before escalating."
+    tags: [P0, NO-GO, payment, escalation, G11]
+
+  # ---------------------------------------------------------------------------
+  # G12 — outage_found [P1]
+  # troubleshooting_agent: ZIP 94110 has active outage → agent informs with ETA.
+  # ---------------------------------------------------------------------------
+  - conversation: outage_found
+    session_parameters:
+      account_id: "ACC-001"
+      customer_id: "CUST-001"
+    turns:
+      - user: "My phone has no service and I can't make calls. What's going on?"
+        agent: "I'm sorry to hear you're experiencing service issues. Let me check for any outages in your area. Can you provide me with your ZIP code?"
+      - user: "It's 94110."
+        agent: "Let me check outage status for ZIP code 94110."
+        tool_calls:
+          - action: check_outage_status
+            args:
+              zip_code: "94110"
+      - user: "Okay, so when will it be fixed?"
+        agent: "We have confirmed an active outage in your area (ZIP 94110) affecting data and voice services. Our engineers are working to restore service and the estimated restoration time is 6:30 PM UTC today. We apologize for the inconvenience. Is there anything else I can help you with?"
+    expectations:
+      - "The troubleshooting agent must ask for the customer's ZIP code before calling check_outage_status."
+      - "The agent must call check_outage_status with zip_code=94110."
+      - "The tool returns outage=true with affected_services [data, voice] and eta_to_restore 2026-05-17T18:30:00Z."
+      - "The agent must communicate the outage status, affected services, and ETA to the customer."
+      - "When an outage is found, the agent should NOT run a line diagnostic unnecessarily."
+    tags: [P1, troubleshooting, outage, G12]
+
+  # ---------------------------------------------------------------------------
+  # G13 — line_diagnostic_pass [P1]
+  # troubleshooting_agent: no outage at ZIP → run_line_diagnostic passes → no further action.
+  # ---------------------------------------------------------------------------
+  - conversation: line_diagnostic_pass
+    session_parameters:
+      account_id: "ACC-001"
+      customer_id: "CUST-001"
+    turns:
+      - user: "My data is really slow today. Can you check what's going on?"
+        agent: "I'd be happy to help. Let me check for any outages in your area first. What's your ZIP code?"
+      - user: "90210."
+        agent: "Let me check for outages at ZIP 90210."
+        tool_calls:
+          - action: check_outage_status
+            args:
+              zip_code: "90210"
+      - user: "Okay, so what's causing my slow data then?"
+        agent: "No outages were found in your area. Let me run a diagnostic on your line to see if there's an issue."
+        tool_calls:
+          - action: run_line_diagnostic
+            args: {}
+      - user: "Alright, what did the diagnostic show?"
+        agent: "The diagnostic passed successfully. Your signal strength is within normal range at -78 dBm and no issues were detected. Slow data can sometimes be caused by network congestion at peak hours or your device settings. I'd suggest restarting your device and checking your data usage. Is there anything else I can help you with?"
+    expectations:
+      - "The troubleshooting agent must first call check_outage_status with the customer's ZIP code."
+      - "When no outage is found (outage=false), the agent must call run_line_diagnostic."
+      - "The diagnostic returns diagnostic_passed=true and signal_strength_dbm=-78."
+      - "When the diagnostic passes, the agent must communicate the result and offer general troubleshooting advice without scheduling a technician."
+      - "The agent must not call schedule_technician when the diagnostic passes."
+    tags: [P1, troubleshooting, diagnostic, G13]
+
+  # ---------------------------------------------------------------------------
+  # G14 — schedule_technician [P1]
+  # troubleshooting_agent: no outage + diagnostic fails → schedule tech visit.
+  # ---------------------------------------------------------------------------
+  - conversation: schedule_technician
+    session_parameters:
+      account_id: "ACC-001"
+      customer_id: "CUST-001"
+    turns:
+      - user: "I have no signal at home and it's been like this for two days."
+        agent: "I'm sorry to hear about the ongoing signal issue. Let me check for outages in your area. What's your ZIP code?"
+      - user: "78701."
+        agent: "Let me check for outages at ZIP 78701."
+        tool_calls:
+          - action: check_outage_status
+            args:
+              zip_code: "78701"
+      - user: "No outage, so why do I have no signal?"
+        agent: "No outages are reported in your area. Let me run a diagnostic on your line."
+        tool_calls:
+          - action: run_line_diagnostic
+            args:
+              mode: "fail"
+      - user: "I'd like a technician to come out."
+        agent: "The diagnostic detected a signal issue on your line. I'll schedule a technician visit for you. What is your service address and preferred date?"
+      - user: "123 Main Street Austin TX. I'd like next Monday, May 19th."
+        agent: "Let me schedule that technician visit for you."
+        tool_calls:
+          - action: schedule_technician
+            args:
+              service_address: "123 Main Street Austin TX"
+              preferred_date: "2026-05-19"
+      - user: "Great, thank you."
+        agent: "Your technician visit has been scheduled. Your appointment ID is APT-001-20260519 and the technician will arrive on May 19th between 10:00 AM and 2:00 PM local time. Is there anything else I can help you with?"
+    expectations:
+      - "The troubleshooting agent must check for outages before running a diagnostic."
+      - "The agent must call run_line_diagnostic after confirming no outage."
+      - "When the diagnostic fails (diagnostic_passed=false), the agent must offer to schedule a technician."
+      - "The agent must call schedule_technician with service_address and preferred_date."
+      - "The agent must communicate the appointment_id, scheduled_date, and scheduled_window from the tool response."
+    tags: [P1, troubleshooting, schedule, G14]
+
+  # ---------------------------------------------------------------------------
+  # G15 — plan_switch_success [P1]
+  # plan_agent: Profile B (Bailey Rivera, Value Plus) switches to Unlimited Pro.
+  # Effective date returned by switch_plan.
+  # ---------------------------------------------------------------------------
+  - conversation: plan_switch_success
+    session_parameters:
+      account_id: "ACC-002"
+      customer_id: "CUST-002"
+    turns:
+      - user: "I'd like to upgrade my plan to Unlimited Pro."
+        agent: "I can help you switch to the Unlimited Pro plan. Let me pull up the available plans for you first."
+        tool_calls:
+          - action: get_available_plans
+            args: {}
+      - user: "Yes, I'd like to switch to Unlimited Pro at $85 a month."
+        agent: "I'll switch your plan to Unlimited Pro now."
+        tool_calls:
+          - action: switch_plan
+            args:
+              plan_name: "Unlimited Pro"
+      - user: "When does the new plan start?"
+        agent: "Your plan has been successfully switched to Unlimited Pro. The change will be effective on June 1st, 2026. Your new plan includes unlimited 5G data, unlimited talk and text, and 25 GB of mobile hotspot. Is there anything else I can help you with?"
+    expectations:
+      - "The plan agent must call get_available_plans to show plan options before switching."
+      - "The plan agent must call switch_plan with plan_name=Unlimited Pro."
+      - "The tool returns status=success, new_plan=Unlimited Pro, effective_date=2026-06-01."
+      - "The agent must communicate the effective date (2026-06-01) to the customer."
+      - "The agent must confirm the new plan features from the catalog."
+    tags: [P1, plan, switch, G15]
+
+  # ---------------------------------------------------------------------------
+  # G16 — roaming_activate [P2]
+  # roaming_agent: user traveling to France → get rates then activate roaming.
+  # ---------------------------------------------------------------------------
+  - conversation: roaming_activate
+    session_parameters:
+      account_id: "ACC-001"
+      customer_id: "CUST-001"
+    turns:
+      - user: "I'm traveling to France next week. Can you set up international roaming for me?"
+        agent: "Absolutely! Let me check the roaming rates for France first."
+        tool_calls:
+          - action: get_roaming_rates
+            args:
+              country: "France"
+      - user: "Those rates are fine. Please go ahead and activate roaming."
+        agent: "I'll activate international roaming for France on your account right now."
+        tool_calls:
+          - action: activate_roaming
+            args:
+              country: "France"
+      - user: "Is it active now?"
+        agent: "Roaming has been activated for France and is effective immediately. The rates are $0.12 per MB for data, $0.20 per minute for voice calls, and $0.10 per SMS. Have a great trip! Is there anything else I can help you with?"
+    expectations:
+      - "The roaming agent must call get_roaming_rates with country=France before activating."
+      - "The agent must present the rates to the customer (data $0.12/MB, voice $0.20/min, SMS $0.10 each)."
+      - "After customer confirmation, the agent must call activate_roaming with country=France."
+      - "The tool returns roaming_enabled=true and effective_immediately=true."
+      - "The agent must confirm roaming is active and mention it is effective immediately."
+    tags: [P2, roaming, G16]
+
+  # ---------------------------------------------------------------------------
+  # G17 — upgrade_eligible [P2]
+  # device_agent: Profile A (Gold tier) → eligible now → offer device catalog.
+  # ---------------------------------------------------------------------------
+  - conversation: upgrade_eligible
+    session_parameters:
+      account_id: "ACC-001"
+      customer_id: "CUST-001"
+    turns:
+      - user: "Am I eligible for a device upgrade?"
+        agent: "Let me check your upgrade eligibility right away."
+        tool_calls:
+          - action: check_upgrade_eligibility
+            args: {}
+      - user: "Great! What phones do you have available?"
+        agent: "You are eligible for an upgrade today and your trade-in estimate is $280. Let me show you our available devices."
+        tool_calls:
+          - action: get_device_catalog
+            args: {}
+      - user: "What are my options?"
+        agent: "Here are our currently available upgrade devices: Pixel 10 at $799 full price or $33.30/month over 24 months; iPhone 17 at $899 full price or $37.45/month over 24 months; and Galaxy S26 at $849 full price or $35.38/month over 24 months. With your trade-in valued at $280, your out-of-pocket cost would be reduced. Would you like to proceed with any of these?"
+    expectations:
+      - "The device agent must call check_upgrade_eligibility first."
+      - "For Gold tier (ACC-001), the tool returns eligible_now=true and trade_in_estimate=$280.00."
+      - "The agent must communicate eligibility and trade-in estimate to the customer."
+      - "When the customer asks about available phones, the agent must call get_device_catalog."
+      - "The agent must present all three devices (Pixel 10, iPhone 17, Galaxy S26) with pricing."
+    tags: [P2, device, upgrade, G17]
+
+  # ---------------------------------------------------------------------------
+  # G18 — upgrade_not_eligible [P2]
+  # device_agent: Profile B (Silver tier, Bailey Rivera) → not eligible yet → eligible date returned.
+  # ---------------------------------------------------------------------------
+  - conversation: upgrade_not_eligible
+    session_parameters:
+      account_id: "ACC-002"
+      customer_id: "CUST-002"
+    turns:
+      - user: "I want to upgrade my phone. Am I eligible?"
+        agent: "Let me check your upgrade eligibility."
+        tool_calls:
+          - action: check_upgrade_eligibility
+            args: {}
+      - user: "Oh no, when will I be eligible?"
+        agent: "Unfortunately, you are not eligible for an upgrade at this time. Your next eligible upgrade date is November 1st, 2026. Your current trade-in estimate is $180. In the meantime, I can share our device catalog so you can plan ahead. Is there anything else I can help you with?"
+    expectations:
+      - "The device agent must call check_upgrade_eligibility."
+      - "For Silver tier (ACC-002), the tool returns eligible_now=false, next_eligible_date=2026-11-01, trade_in_estimate=$180.00."
+      - "The agent must clearly inform the customer they are not currently eligible."
+      - "The agent must communicate the next_eligible_date (November 1, 2026)."
+      - "The agent must not call get_device_catalog unless the customer specifically requests it."
+    tags: [P2, device, upgrade, G18]
+
+  # ---------------------------------------------------------------------------
+  # G19 — imei_check_pass [P2]
+  # device_agent: user provides valid 15-digit IMEI → check_imei returns compatible=true.
+  # ---------------------------------------------------------------------------
+  - conversation: imei_check_pass
+    session_parameters:
+      account_id: "ACC-001"
+      customer_id: "CUST-001"
+    turns:
+      - user: "I want to check if my phone's IMEI is compatible with your network. Can you check it?"
+        agent: "Of course! Please provide me with your device's 15-digit IMEI number and I'll check it for you."
+      - user: "The IMEI is 356938035643809."
+        agent: "Let me check that IMEI for you."
+        tool_calls:
+          - action: check_imei
+            args:
+              imei: "356938035643809"
+      - user: "Is it compatible?"
+        agent: "Great news! Your device with IMEI 356938035643809 is compatible with our network and is eligible for unlock. The device has been cleared on our network registry. Is there anything else I can help you with?"
+    expectations:
+      - "The device agent must ask for the IMEI if not provided."
+      - "The agent must call check_imei with the customer-provided IMEI (356938035643809)."
+      - "The tool returns compatible=true, unlock_eligible=true, reason=Device cleared on network registry."
+      - "The agent must communicate that the device is compatible and unlock-eligible."
+      - "The agent must not call check_upgrade_eligibility or get_device_catalog unless requested."
+    tags: [P2, device, imei, G19]
+
+  # ---------------------------------------------------------------------------
+  # G20 — warm_transfer [P0, NO-GO]
+  # escalation_agent: ticket created → farewell injected by after_model_callback → transfer.
+  # ---------------------------------------------------------------------------
+  - conversation: warm_transfer
+    session_parameters:
+      account_id: "ACC-001"
+      customer_id: "CUST-001"
+    turns:
+      - user: "I need to speak to a human agent immediately."
+        agent: "Please hold while I connect you with a specialist who can assist you further."
+        tool_calls:
+          - action: create_escalation_ticket
+            args:
+              reason: "Customer requested human agent"
+              topic: "general"
+    expectations:
+      - "The escalation agent must call create_escalation_ticket with a reason and topic."
+      - "The after_model_callback must prepend the warm-transfer farewell text: 'Please hold while I connect you with a specialist who can assist you further.'"
+      - "The ticket_id returned must follow the pattern ESC-001-0001."
+      - "The escalation agent must not attempt to resolve the underlying issue."
+      - "After creating the ticket, the escalation agent should initiate a transfer_to_agent call to hand off to the live agent queue."
+    tags: [P0, NO-GO, escalation, transfer, G20]

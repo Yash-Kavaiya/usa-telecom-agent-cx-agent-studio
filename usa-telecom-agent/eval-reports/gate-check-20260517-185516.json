@@ -1,0 +1,197 @@
+{
+  "app_name": "projects/gen-ai-guru-gdg-pune/locations/us/apps/3e0fe8dc-ee96-4c8f-884c-4d4337548299",
+  "timestamp": "2026-05-17T13:25:16.669099Z",
+  "gates": [
+    {
+      "gate": 1,
+      "name": "Pull, Lint and Push",
+      "status": "pass",
+      "findings": [],
+      "warnings": [],
+      "error": null
+    },
+    {
+      "gate": 2,
+      "name": "Agent hierarchy",
+      "status": "pass",
+      "findings": [
+        {
+          "root_agent": "root_agent",
+          "agents": [
+            "billing_agent",
+            "device_agent",
+            "escalation_agent",
+            "payment_agent",
+            "plan_agent",
+            "roaming_agent",
+            "root_agent",
+            "troubleshooting_agent"
+          ]
+        }
+      ],
+      "warnings": [],
+      "error": null
+    },
+    {
+      "gate": 3,
+      "name": "Tool associations",
+      "status": "pass",
+      "findings": [
+        {
+          "platform_tools": [
+            "activate_roaming",
+            "check_imei",
+            "check_outage_status",
+            "check_upgrade_eligibility",
+            "create_escalation_ticket",
+            "detect_channel",
+            "get_available_plans",
+            "get_bill_summary",
+            "get_billing_details",
+            "get_device_catalog",
+            "get_payment_history",
+            "get_payment_methods",
+            "get_roaming_rates",
+            "get_roaming_status",
+            "get_usage_summary",
+            "process_payment",
+            "run_line_diagnostic",
+            "schedule_technician",
+            "set_session_state",
+            "submit_bill_dispute",
+            "switch_plan",
+            "toggle_autopay"
+          ],
+          "per_agent_tools": {
+            "billing_agent": [
+              "get_bill_summary",
+              "get_billing_details",
+              "set_session_state",
+              "submit_bill_dispute",
+              "toggle_autopay"
+            ],
+            "device_agent": [
+              "check_imei",
+              "check_upgrade_eligibility",
+              "get_device_catalog",
+              "set_session_state"
+            ],
+            "escalation_agent": [
+              "create_escalation_ticket",
+              "end_session"
+            ],
+            "payment_agent": [
+              "get_payment_history",
+              "get_payment_methods",
+              "process_payment",
+              "set_session_state"
+            ],
+            "plan_agent": [
+              "get_available_plans",
+              "get_usage_summary",
+              "set_session_state",
+              "switch_plan"
+            ],
+            "roaming_agent": [
+              "activate_roaming",
+              "get_roaming_rates",
+              "get_roaming_status",
+              "set_session_state"
+            ],
+            "root_agent": [
+              "detect_channel",
+              "end_session",
+              "set_session_state"
+            ],
+            "troubleshooting_agent": [
+              "check_outage_status",
+              "run_line_diagnostic",
+              "schedule_technician",
+              "set_session_state"
+            ]
+          }
+        }
+      ],
+      "warnings": [
+        "Sub-agent 'billing_agent' missing end_session in tools array",
+        "Sub-agent 'device_agent' missing end_session in tools array",
+        "Sub-agent 'payment_agent' missing end_session in tools array",
+        "Sub-agent 'plan_agent' missing end_session in tools array",
+        "Sub-agent 'roaming_agent' missing end_session in tools array",
+        "Sub-agent 'troubleshooting_agent' missing end_session in tools array"
+      ],
+      "error": null
+    },
+    {
+      "gate": 4,
+      "name": "Callback inventory + test discovery",
+      "status": "pass",
+      "findings": [
+        {
+          "callbacks_per_agent": {
+            "billing_agent": {
+              "before_model_callbacks": 1
+            },
+            "device_agent": {
+              "before_model_callbacks": 1
+            },
+            "escalation_agent": {
+              "after_model_callbacks": 1
+            },
+            "payment_agent": {
+              "before_model_callbacks": 1
+            },
+            "plan_agent": {
+              "before_model_callbacks": 1
+            },
+            "roaming_agent": {
+              "before_model_callbacks": 1
+            },
+            "root_agent": {
+              "before_model_callbacks": 1,
+              "after_model_callbacks": 1,
+              "before_agent_callbacks": 1
+            },
+            "troubleshooting_agent": {
+              "before_model_callbacks": 1
+            }
+          },
+          "total": 10
+        },
+        {
+          "tests_authored": 4,
+          "tests_discoverable_by_runner": 4
+        }
+      ],
+      "warnings": [],
+      "error": null
+    },
+    {
+      "gate": 5,
+      "name": "Single-turn smoke test",
+      "status": "pass",
+      "findings": [
+        {
+          "session_id": "gate5-d116140a",
+          "status": "responded"
+        }
+      ],
+      "warnings": [],
+      "error": null
+    },
+    {
+      "gate": 6,
+      "name": "Multi-turn smoke test",
+      "status": "skipped",
+      "findings": [],
+      "warnings": [],
+      "error": null
+    }
+  ],
+  "overall": {
+    "passed": 5,
+    "failed": 0,
+    "skipped": 1,
+    "all_pass": true
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "name": "detect_channel",
+  "pythonFunction": {
+    "name": "detect_channel",
+    "pythonCode": "tools/detect_channel/python_function/python_code.py",
+    "description": "Set channel session variable based on metadata hint or default to voice."
+  },
+  "executionType": "SYNCHRONOUS",
+  "displayName": "detect_channel"
+}

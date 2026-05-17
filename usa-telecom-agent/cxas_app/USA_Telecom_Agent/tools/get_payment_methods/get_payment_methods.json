@@ -1,0 +1,10 @@
+{
+  "name": "get_payment_methods",
+  "pythonFunction": {
+    "name": "get_payment_methods",
+    "pythonCode": "tools/get_payment_methods/python_function/python_code.py",
+    "description": "Return mock saved payment methods for the authenticated caller."
+  },
+  "executionType": "SYNCHRONOUS",
+  "displayName": "get_payment_methods"
+}

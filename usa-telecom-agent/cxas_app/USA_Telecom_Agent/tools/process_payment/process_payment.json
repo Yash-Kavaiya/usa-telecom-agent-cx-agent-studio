@@ -1,0 +1,10 @@
+{
+  "name": "process_payment",
+  "pythonFunction": {
+    "name": "process_payment",
+    "pythonCode": "tools/process_payment/python_function/python_code.py",
+    "description": "Execute a one-time payment."
+  },
+  "executionType": "SYNCHRONOUS",
+  "displayName": "process_payment"
+}

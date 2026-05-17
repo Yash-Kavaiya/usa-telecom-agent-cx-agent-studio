@@ -1,0 +1,10 @@
+{
+  "name": "get_device_catalog",
+  "pythonFunction": {
+    "name": "get_device_catalog",
+    "pythonCode": "tools/get_device_catalog/python_function/python_code.py",
+    "description": "Return mock list of upgrade-eligible devices."
+  },
+  "executionType": "SYNCHRONOUS",
+  "displayName": "get_device_catalog"
+}

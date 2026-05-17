@@ -1,0 +1,10 @@
+{
+  "name": "check_imei",
+  "pythonFunction": {
+    "name": "check_imei",
+    "pythonCode": "tools/check_imei/python_function/python_code.py",
+    "description": "Validate the IMEI for unlock and compatibility (mock)."
+  },
+  "executionType": "SYNCHRONOUS",
+  "displayName": "check_imei"
+}

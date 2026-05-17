@@ -1,0 +1,9 @@
+{
+  "name": "plan_agent",
+  "displayName": "plan_agent",
+  "instruction": "agents/plan_agent/instruction.txt",
+  "tools": ["get_available_plans", "get_usage_summary", "set_session_state", "switch_plan"],
+  "beforeModelCallbacks": [{
+    "pythonCode": "agents/plan_agent/before_model_callbacks/before_model_callbacks_01/python_code.py"
+  }]
+}

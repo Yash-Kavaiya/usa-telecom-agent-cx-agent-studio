@@ -1,0 +1,9 @@
+{
+  "name": "payment_agent",
+  "displayName": "payment_agent",
+  "instruction": "agents/payment_agent/instruction.txt",
+  "tools": ["get_payment_history", "get_payment_methods", "process_payment", "set_session_state"],
+  "beforeModelCallbacks": [{
+    "pythonCode": "agents/payment_agent/before_model_callbacks/before_model_callbacks_01/python_code.py"
+  }]
+}

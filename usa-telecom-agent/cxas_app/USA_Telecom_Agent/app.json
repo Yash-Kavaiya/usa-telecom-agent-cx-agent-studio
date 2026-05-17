@@ -1,0 +1,165 @@
+{
+  "name": "3e0fe8dc-ee96-4c8f-884c-4d4337548299",
+  "displayName": "USA Telecom Agent",
+  "description": "USA Telecom customer support voice agent",
+  "rootAgent": "root_agent",
+  "audioProcessingConfig": {
+    "synthesizeSpeechConfigs": {
+      "en-US": {
+        "speakingRate": 1.0
+      }
+    }
+  },
+  "loggingSettings": {
+    "conversationLoggingSettings": {
+      "retentionWindow": "31536000s"
+    },
+    "evaluationAudioRecordingConfig": {
+      "gcsBucket": "$env_var"
+    }
+  },
+  "modelSettings": {
+    "model": "gemini-3.1-flash-live"
+  },
+  "variableDeclarations": [
+    {
+      "name": "_action_trigger",
+      "description": "Internal trigger for deterministic callback actions (e.g. escalate). NEVER set in evals.",
+      "schema": {
+        "type": "STRING",
+        "default": ""
+      }
+    },
+    {
+      "name": "_escalation_reason",
+      "description": "Internal human-readable reason for escalation passed to create_escalation_ticket. NEVER set in evals.",
+      "schema": {
+        "type": "STRING",
+        "default": ""
+      }
+    },
+    {
+      "name": "_escalation_topic",
+      "description": "Internal department routing hint for escalation. NEVER set in evals.",
+      "schema": {
+        "type": "STRING",
+        "default": ""
+      }
+    },
+    {
+      "name": "account_id",
+      "description": "Caller account identifier injected by telephony platform",
+      "schema": {
+        "type": "STRING",
+        "default": ""
+      }
+    },
+    {
+      "name": "account_tier",
+      "description": "Account tier (Bronze/Silver/Gold) derived from mock lookup in before_agent_callback",
+      "schema": {
+        "type": "STRING",
+        "default": ""
+      }
+    },
+    {
+      "name": "api_failed",
+      "description": "Flag indicating mock API failure in callbacks. String true/false. NEVER set in evals.",
+      "schema": {
+        "type": "STRING",
+        "default": "false"
+      }
+    },
+    {
+      "name": "auth_status",
+      "description": "Authentication status set by before_agent_callback: authenticated or unauthenticated",
+      "schema": {
+        "type": "STRING",
+        "default": ""
+      }
+    },
+    {
+      "name": "channel",
+      "description": "Interaction channel set by detect_channel tool: voice or text",
+      "schema": {
+        "type": "STRING",
+        "default": ""
+      }
+    },
+    {
+      "name": "current_plan",
+      "description": "Current plan name derived from mock lookup in before_agent_callback",
+      "schema": {
+        "type": "STRING",
+        "default": ""
+      }
+    },
+    {
+      "name": "customer_id",
+      "description": "Caller customer identifier injected by telephony platform",
+      "schema": {
+        "type": "STRING",
+        "default": ""
+      }
+    },
+    {
+      "name": "customer_name",
+      "description": "Customer display name derived from mock account lookup in before_agent_callback",
+      "schema": {
+        "type": "STRING",
+        "default": ""
+      }
+    },
+    {
+      "name": "no_input_counter",
+      "description": "Count of consecutive silence/no-input signals tracked by before_model_callback",
+      "schema": {
+        "type": "STRING",
+        "default": "0"
+      }
+    }
+  ],
+  "languageSettings": {
+    "defaultLanguageCode": "en-US"
+  },
+  "evaluationMetricsThresholds": {
+    "goldenEvaluationMetricsThresholds": {
+      "turnLevelMetricsThresholds": {
+        "semanticSimilaritySuccessThreshold": 3,
+        "overallToolInvocationCorrectnessThreshold": 1.0
+      },
+      "toolMatchingSettings": {
+        "extraToolCallBehavior": "ALLOW"
+      }
+    },
+    "goldenHallucinationMetricBehavior": "DISABLED"
+  },
+  "timeZoneSettings": {
+    "timeZone": "America/New_York"
+  },
+  "toolExecutionMode": "PARALLEL",
+  "tools": [
+    "activate_roaming",
+    "check_imei",
+    "check_outage_status",
+    "check_upgrade_eligibility",
+    "create_escalation_ticket",
+    "detect_channel",
+    "get_available_plans",
+    "get_bill_summary",
+    "get_billing_details",
+    "get_device_catalog",
+    "get_payment_history",
+    "get_payment_methods",
+    "get_roaming_rates",
+    "get_roaming_status",
+    "get_usage_summary",
+    "process_payment",
+    "run_line_diagnostic",
+    "schedule_technician",
+    "set_session_state",
+    "submit_bill_dispute",
+    "switch_plan",
+    "toggle_autopay"
+  ]
+}

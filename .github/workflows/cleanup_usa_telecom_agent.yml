@@ -1,0 +1,58 @@
+name: "Cleanup — USA Telecom Agent CI Apps"
+
+# Deletes the temporary CI app that cxas ci-test created for this PR.
+# Runs when a PR is closed (merged or abandoned).
+on:
+  pull_request:
+    types: [closed]
+    paths:
+      - "usa-telecom-agent/**"
+
+env:
+  PROJECT_ID: gen-ai-guru-gdg-pune
+  LOCATION: us
+
+jobs:
+  cleanup-usa-telecom-agent:
+    name: Delete temporary CI app
+    runs-on: ubuntu-latest
+    if: always()
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GOOGLE_CREDENTIALS }}
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Install cxas-scrapi
+        run: |
+          pip install --upgrade pip
+          wget -q https://storage.googleapis.com/gassets-api-ai/ces-client-libraries/v1beta/ces-v1beta-py.tar
+          pip install ces-v1beta-py.tar --quiet
+          rm ces-v1beta-py.tar
+          gsutil cp "gs://cxas-scrapi-github/cxas_scrapi-*.whl" .
+          pip install cxas_scrapi-*.whl --quiet
+          rm cxas_scrapi-*.whl
+
+      - name: Delete CI app
+        # continue-on-error: app may not exist if the test job was skipped or already cleaned.
+        continue-on-error: true
+        run: |
+          cxas delete \
+            --display_name "[CI] PR-${{ github.event.pull_request.number }} USA_Telecom_Agent" \
+            --project_id "${{ env.PROJECT_ID }}" \
+            --location "${{ env.LOCATION }}"

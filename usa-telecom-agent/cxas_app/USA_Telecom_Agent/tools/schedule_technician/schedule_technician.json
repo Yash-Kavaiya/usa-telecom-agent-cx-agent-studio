@@ -1,0 +1,10 @@
+{
+  "name": "schedule_technician",
+  "pythonFunction": {
+    "name": "schedule_technician",
+    "pythonCode": "tools/schedule_technician/python_function/python_code.py",
+    "description": "Book a mock field-tech appointment."
+  },
+  "executionType": "SYNCHRONOUS",
+  "displayName": "schedule_technician"
+}

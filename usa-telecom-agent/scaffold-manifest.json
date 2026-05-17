@@ -1,0 +1,120 @@
+{
+  "status": "complete",
+  "summary": "Wrote 71 files: app.json + 8 agents (JSON + instruction.txt) + 10 callbacks + 22 tools (JSON + python_code.py). All sub-agent childAgents references use snake_case directory names. Tool python_code.py files follow platform rules (no **kwargs, no None defaults, context.state global). Callback python_code.py files do not import platform-provided globals (CallbackContext, Content, Part, LlmResponse, LlmRequest, tools); typing helpers and re are explicitly imported. Root before_agent_callback uses a truthy-guard early return so mock auth runs once per session.",
+  "app": "USA_Telecom_Agent",
+  "app_dir": "usa-telecom-agent/cxas_app/USA_Telecom_Agent/",
+  "counts": {
+    "app_json": 1,
+    "agents": 8,
+    "agent_json_files": 8,
+    "instruction_files": 8,
+    "callback_files": 10,
+    "tools": 22,
+    "tool_json_files": 22,
+    "tool_python_files": 22,
+    "total_files": 71
+  },
+  "files_written": [
+    {"path": "usa-telecom-agent/cxas_app/USA_Telecom_Agent/app.json", "type": "app"},
+
+    {"path": "usa-telecom-agent/cxas_app/USA_Telecom_Agent/agents/root_agent/root_agent.json", "type": "agent_json"},
+    {"path": "usa-telecom-agent/cxas_app/USA_Telecom_Agent/agents/root_agent/instruction.txt", "type": "instruction"},
+    {"path": "usa-telecom-agent/cxas_app/USA_Telecom_Agent/agents/root_agent/before_agent_callbacks/before_agent_callbacks_01/python_code.py", "type": "callback_before_agent"},
+    {"path": "usa-telecom-agent/cxas_app/USA_Telecom_Agent/agents/root_agent/before_model_callbacks/before_model_callbacks_01/python_code.py", "type": "callback_before_model"},
+    {"path": "usa-telecom-agent/cxas_app/USA_Telecom_Agent/agents/root_agent/after_model_callbacks/after_model_callbacks_01/python_code.py", "type": "callback_after_model"},
+
+    {"path": "usa-telecom-agent/cxas_app/USA_Telecom_Agent/agents/billing_agent/billing_agent.json", "type": "agent_json"},
+    {"path": "usa-telecom-agent/cxas_app/USA_Telecom_Agent/agents/billing_agent/instruction.txt", "type": "instruction"},
+    {"path": "usa-telecom-agent/cxas_app/USA_Telecom_Agent/agents/billing_agent/before_model_callbacks/before_model_callbacks_01/python_code.py", "type": "callback_before_model"},
+
+    {"path": "usa-telecom-agent/cxas_app/USA_Telecom_Agent/agents/payment_agent/payment_agent.json", "type": "agent_json"},
+    {"path": "usa-telecom-agent/cxas_app/USA_Telecom_Agent/agents/payment_agent/instruction.txt", "type": "instruction"},
+    {"path": "usa-telecom-agent/cxas_app/USA_Telecom_Agent/agents/payment_agent/before_model_callbacks/before_model_callbacks_01/python_code.py", "type": "callback_before_model"},
+
+    {"path": "usa-telecom-agent/cxas_app/USA_Telecom_Agent/agents/troubleshooting_agent/troubleshooting_agent.json", "type": "agent_json"},
+    {"path": "usa-telecom-agent/cxas_app/USA_Telecom_Agent/agents/troubleshooting_agent/instruction.txt", "type": "instruction"},
+    {"path": "usa-telecom-agent/cxas_app/USA_Telecom_Agent/agents/troubleshooting_agent/before_model_callbacks/before_model_callbacks_01/python_code.py", "type": "callback_before_model"},
+
+    {"path": "usa-telecom-agent/cxas_app/USA_Telecom_Agent/agents/plan_agent/plan_agent.json", "type": "agent_json"},
+    {"path": "usa-telecom-agent/cxas_app/USA_Telecom_Agent/agents/plan_agent/instruction.txt", "type": "instruction"},
+    {"path": "usa-telecom-agent/cxas_app/USA_Telecom_Agent/agents/plan_agent/before_model_callbacks/before_model_callbacks_01/python_code.py", "type": "callback_before_model"},
+
+    {"path": "usa-telecom-agent/cxas_app/USA_Telecom_Agent/agents/roaming_agent/roaming_agent.json", "type": "agent_json"},
+    {"path": "usa-telecom-agent/cxas_app/USA_Telecom_Agent/agents/roaming_agent/instruction.txt", "type": "instruction"},
+    {"path": "usa-telecom-agent/cxas_app/USA_Telecom_Agent/agents/roaming_agent/before_model_callbacks/before_model_callbacks_01/python_code.py", "type": "callback_before_model"},
+
+    {"path": "usa-telecom-agent/cxas_app/USA_Telecom_Agent/agents/device_agent/device_agent.json", "type": "agent_json"},
+    {"path": "usa-telecom-agent/cxas_app/USA_Telecom_Agent/agents/device_agent/instruction.txt", "type": "instruction"},
+    {"path": "usa-telecom-agent/cxas_app/USA_Telecom_Agent/agents/device_agent/before_model_callbacks/before_model_callbacks_01/python_code.py", "type": "callback_before_model"},
+
+    {"path": "usa-telecom-agent/cxas_app/USA_Telecom_Agent/agents/escalation_agent/escalation_agent.json", "type": "agent_json"},
+    {"path": "usa-telecom-agent/cxas_app/USA_Telecom_Agent/agents/escalation_agent/instruction.txt", "type": "instruction"},
+    {"path": "usa-telecom-agent/cxas_app/USA_Telecom_Agent/agents/escalation_agent/after_model_callbacks/after_model_callbacks_01/python_code.py", "type": "callback_after_model"},
+
+    {"path": "usa-telecom-agent/cxas_app/USA_Telecom_Agent/tools/set_session_state/set_session_state.json", "type": "tool_json"},
+    {"path": "usa-telecom-agent/cxas_app/USA_Telecom_Agent/tools/set_session_state/python_function/python_code.py", "type": "tool_python"},
+    {"path": "usa-telecom-agent/cxas_app/USA_Telecom_Agent/tools/detect_channel/detect_channel.json", "type": "tool_json"},
+    {"path": "usa-telecom-agent/cxas_app/USA_Telecom_Agent/tools/detect_channel/python_function/python_code.py", "type": "tool_python"},
+    {"path": "usa-telecom-agent/cxas_app/USA_Telecom_Agent/tools/get_bill_summary/get_bill_summary.json", "type": "tool_json"},
+    {"path": "usa-telecom-agent/cxas_app/USA_Telecom_Agent/tools/get_bill_summary/python_function/python_code.py", "type": "tool_python"},
+    {"path": "usa-telecom-agent/cxas_app/USA_Telecom_Agent/tools/get_billing_details/get_billing_details.json", "type": "tool_json"},
+    {"path": "usa-telecom-agent/cxas_app/USA_Telecom_Agent/tools/get_billing_details/python_function/python_code.py", "type": "tool_python"},
+    {"path": "usa-telecom-agent/cxas_app/USA_Telecom_Agent/tools/submit_bill_dispute/submit_bill_dispute.json", "type": "tool_json"},
+    {"path": "usa-telecom-agent/cxas_app/USA_Telecom_Agent/tools/submit_bill_dispute/python_function/python_code.py", "type": "tool_python"},
+    {"path": "usa-telecom-agent/cxas_app/USA_Telecom_Agent/tools/toggle_autopay/toggle_autopay.json", "type": "tool_json"},
+    {"path": "usa-telecom-agent/cxas_app/USA_Telecom_Agent/tools/toggle_autopay/python_function/python_code.py", "type": "tool_python"},
+    {"path": "usa-telecom-agent/cxas_app/USA_Telecom_Agent/tools/get_payment_methods/get_payment_methods.json", "type": "tool_json"},
+    {"path": "usa-telecom-agent/cxas_app/USA_Telecom_Agent/tools/get_payment_methods/python_function/python_code.py", "type": "tool_python"},
+    {"path": "usa-telecom-agent/cxas_app/USA_Telecom_Agent/tools/process_payment/process_payment.json", "type": "tool_json"},
+    {"path": "usa-telecom-agent/cxas_app/USA_Telecom_Agent/tools/process_payment/python_function/python_code.py", "type": "tool_python"},
+    {"path": "usa-telecom-agent/cxas_app/USA_Telecom_Agent/tools/get_payment_history/get_payment_history.json", "type": "tool_json"},
+    {"path": "usa-telecom-agent/cxas_app/USA_Telecom_Agent/tools/get_payment_history/python_function/python_code.py", "type": "tool_python"},
+    {"path": "usa-telecom-agent/cxas_app/USA_Telecom_Agent/tools/check_outage_status/check_outage_status.json", "type": "tool_json"},
+    {"path": "usa-telecom-agent/cxas_app/USA_Telecom_Agent/tools/check_outage_status/python_function/python_code.py", "type": "tool_python"},
+    {"path": "usa-telecom-agent/cxas_app/USA_Telecom_Agent/tools/run_line_diagnostic/run_line_diagnostic.json", "type": "tool_json"},
+    {"path": "usa-telecom-agent/cxas_app/USA_Telecom_Agent/tools/run_line_diagnostic/python_function/python_code.py", "type": "tool_python"},
+    {"path": "usa-telecom-agent/cxas_app/USA_Telecom_Agent/tools/schedule_technician/schedule_technician.json", "type": "tool_json"},
+    {"path": "usa-telecom-agent/cxas_app/USA_Telecom_Agent/tools/schedule_technician/python_function/python_code.py", "type": "tool_python"},
+    {"path": "usa-telecom-agent/cxas_app/USA_Telecom_Agent/tools/get_usage_summary/get_usage_summary.json", "type": "tool_json"},
+    {"path": "usa-telecom-agent/cxas_app/USA_Telecom_Agent/tools/get_usage_summary/python_function/python_code.py", "type": "tool_python"},
+    {"path": "usa-telecom-agent/cxas_app/USA_Telecom_Agent/tools/get_available_plans/get_available_plans.json", "type": "tool_json"},
+    {"path": "usa-telecom-agent/cxas_app/USA_Telecom_Agent/tools/get_available_plans/python_function/python_code.py", "type": "tool_python"},
+    {"path": "usa-telecom-agent/cxas_app/USA_Telecom_Agent/tools/switch_plan/switch_plan.json", "type": "tool_json"},
+    {"path": "usa-telecom-agent/cxas_app/USA_Telecom_Agent/tools/switch_plan/python_function/python_code.py", "type": "tool_python"},
+    {"path": "usa-telecom-agent/cxas_app/USA_Telecom_Agent/tools/get_roaming_rates/get_roaming_rates.json", "type": "tool_json"},
+    {"path": "usa-telecom-agent/cxas_app/USA_Telecom_Agent/tools/get_roaming_rates/python_function/python_code.py", "type": "tool_python"},
+    {"path": "usa-telecom-agent/cxas_app/USA_Telecom_Agent/tools/activate_roaming/activate_roaming.json", "type": "tool_json"},
+    {"path": "usa-telecom-agent/cxas_app/USA_Telecom_Agent/tools/activate_roaming/python_function/python_code.py", "type": "tool_python"},
+    {"path": "usa-telecom-agent/cxas_app/USA_Telecom_Agent/tools/get_roaming_status/get_roaming_status.json", "type": "tool_json"},
+    {"path": "usa-telecom-agent/cxas_app/USA_Telecom_Agent/tools/get_roaming_status/python_function/python_code.py", "type": "tool_python"},
+    {"path": "usa-telecom-agent/cxas_app/USA_Telecom_Agent/tools/check_upgrade_eligibility/check_upgrade_eligibility.json", "type": "tool_json"},
+    {"path": "usa-telecom-agent/cxas_app/USA_Telecom_Agent/tools/check_upgrade_eligibility/python_function/python_code.py", "type": "tool_python"},
+    {"path": "usa-telecom-agent/cxas_app/USA_Telecom_Agent/tools/get_device_catalog/get_device_catalog.json", "type": "tool_json"},
+    {"path": "usa-telecom-agent/cxas_app/USA_Telecom_Agent/tools/get_device_catalog/python_function/python_code.py", "type": "tool_python"},
+    {"path": "usa-telecom-agent/cxas_app/USA_Telecom_Agent/tools/check_imei/check_imei.json", "type": "tool_json"},
+    {"path": "usa-telecom-agent/cxas_app/USA_Telecom_Agent/tools/check_imei/python_function/python_code.py", "type": "tool_python"},
+    {"path": "usa-telecom-agent/cxas_app/USA_Telecom_Agent/tools/create_escalation_ticket/create_escalation_ticket.json", "type": "tool_json"},
+    {"path": "usa-telecom-agent/cxas_app/USA_Telecom_Agent/tools/create_escalation_ticket/python_function/python_code.py", "type": "tool_python"},
+
+    {"path": "usa-telecom-agent/scaffold-manifest.json", "type": "manifest"}
+  ],
+  "files_skipped": [],
+  "unresolved": [
+    {
+      "topic": "TDD Open Question: callback-count discrepancy",
+      "detail": "TDD section 1.5 notes the spec header says '8 callbacks' but the table sums to 10. Scaffold wrote 10 (3 on root + 6 sub-agent before_model + 1 escalation_agent after_model) per the table. Confirm before evals if the intent was a different layout."
+    },
+    {
+      "topic": "TDD Open Question: silence handling on sub-agents",
+      "detail": "Silence handling is implemented only on root_agent.before_model_callback per the TDD. Sub-agents inherit no silence counting. Confirm telephony platform handles silence inside sub-agent turns, or add the silence block to each sub-agent's before_model_callback."
+    },
+    {
+      "topic": "Platform tool: transfer_to_agent",
+      "detail": "Sub-agent before_model_callbacks emit a Part.from_function_call(name='transfer_to_agent', ...) deterministically to hand off to escalation_agent. This is treated as a platform-provided tool and is NOT created in tools/. Confirm the platform exposes transfer_to_agent under that exact name; if not, this must be replaced with the platform's equivalent (e.g., create a payload_update_tool-style mechanism)."
+    },
+    {
+      "topic": "Platform tool: end_session",
+      "detail": "root_agent.before_model_callback emits Part.from_function_call(name='end_session', args=...) for the silence-limit termination, matching the template pattern. Confirm end_session is recognized as a system tool when emitted from callback-returned LlmResponse parts."
+    }
+  ]
+}

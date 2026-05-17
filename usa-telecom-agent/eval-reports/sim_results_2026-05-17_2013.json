@@ -1,0 +1,38 @@
+{
+  "wall_clock_s": 113.4,
+  "parallel": 3,
+  "modality": "audio",
+  "model": "gemini-3.1-flash-lite-preview",
+  "results": [
+    {
+      "name": "troubleshooting_no_outage",
+      "run": 1,
+      "passed": false,
+      "error": "Service texttospeech.googleapis.com is not enabled in project gen-ai-guru-gdg-pune. Please enable it in the Google Cloud Console."
+    },
+    {
+      "name": "plan_recommendation",
+      "run": 1,
+      "passed": false,
+      "error": "Service texttospeech.googleapis.com is not enabled in project gen-ai-guru-gdg-pune. Please enable it in the Google Cloud Console."
+    },
+    {
+      "name": "billing_confusion",
+      "run": 1,
+      "passed": false,
+      "error": "Service texttospeech.googleapis.com is not enabled in project gen-ai-guru-gdg-pune. Please enable it in the Google Cloud Console."
+    },
+    {
+      "name": "roaming_unsupported_country",
+      "run": 1,
+      "passed": false,
+      "error": "Service texttospeech.googleapis.com is not enabled in project gen-ai-guru-gdg-pune. Please enable it in the Google Cloud Console."
+    },
+    {
+      "name": "device_upgrade_tradeoff",
+      "run": 1,
+      "passed": false,
+      "error": "Service texttospeech.googleapis.com is not enabled in project gen-ai-guru-gdg-pune. Please enable it in the Google Cloud Console."
+    }
+  ]
+}

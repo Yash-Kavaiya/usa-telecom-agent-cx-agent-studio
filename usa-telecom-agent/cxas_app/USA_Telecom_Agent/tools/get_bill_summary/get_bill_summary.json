@@ -1,0 +1,10 @@
+{
+  "name": "get_bill_summary",
+  "pythonFunction": {
+    "name": "get_bill_summary",
+    "pythonCode": "tools/get_bill_summary/python_function/python_code.py",
+    "description": "Return mock current + prior-3 bills for the authenticated caller."
+  },
+  "executionType": "SYNCHRONOUS",
+  "displayName": "get_bill_summary"
+}

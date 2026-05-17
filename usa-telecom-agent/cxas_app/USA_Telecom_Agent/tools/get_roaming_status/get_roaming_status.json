@@ -1,0 +1,10 @@
+{
+  "name": "get_roaming_status",
+  "pythonFunction": {
+    "name": "get_roaming_status",
+    "pythonCode": "tools/get_roaming_status/python_function/python_code.py",
+    "description": "Return the mock roaming status for the authenticated caller."
+  },
+  "executionType": "SYNCHRONOUS",
+  "displayName": "get_roaming_status"
+}

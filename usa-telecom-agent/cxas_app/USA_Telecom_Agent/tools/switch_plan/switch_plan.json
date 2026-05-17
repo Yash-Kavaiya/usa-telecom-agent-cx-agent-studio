@@ -1,0 +1,10 @@
+{
+  "name": "switch_plan",
+  "pythonFunction": {
+    "name": "switch_plan",
+    "pythonCode": "tools/switch_plan/python_function/python_code.py",
+    "description": "Switch the caller\u0027s plan to target_plan."
+  },
+  "executionType": "SYNCHRONOUS",
+  "displayName": "switch_plan"
+}

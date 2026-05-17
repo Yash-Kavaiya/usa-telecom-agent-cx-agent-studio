@@ -1,0 +1,10 @@
+{
+  "name": "activate_roaming",
+  "pythonFunction": {
+    "name": "activate_roaming",
+    "pythonCode": "tools/activate_roaming/python_function/python_code.py",
+    "description": "Activate roaming for the destination country."
+  },
+  "executionType": "SYNCHRONOUS",
+  "displayName": "activate_roaming"
+}

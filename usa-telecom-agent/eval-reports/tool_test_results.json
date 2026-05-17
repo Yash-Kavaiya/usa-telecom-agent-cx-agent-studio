@@ -1,0 +1,380 @@
+[
+  {
+    "test_name":"get_bill_summary_happy_path",
+    "tool":"get_bill_summary",
+    "status":"PASSED",
+    "latency (ms)":8358.3365999948,
+    "app_display_name":"USA Telecom Agent",
+    "tester":"Unknown",
+    "errors":""
+  },
+  {
+    "test_name":"get_bill_summary_unauthenticated_error",
+    "tool":"get_bill_summary",
+    "status":"PASSED",
+    "latency (ms)":3548.6340999996,
+    "app_display_name":"USA Telecom Agent",
+    "tester":"Unknown",
+    "errors":""
+  },
+  {
+    "test_name":"get_billing_details_happy_path",
+    "tool":"get_billing_details",
+    "status":"PASSED",
+    "latency (ms)":4165.9107000014,
+    "app_display_name":"USA Telecom Agent",
+    "tester":"Unknown",
+    "errors":""
+  },
+  {
+    "test_name":"get_billing_details_missing_period",
+    "tool":"get_billing_details",
+    "status":"PASSED",
+    "latency (ms)":3254.7782999973,
+    "app_display_name":"USA Telecom Agent",
+    "tester":"Unknown",
+    "errors":""
+  },
+  {
+    "test_name":"get_billing_details_unauthenticated_error",
+    "tool":"get_billing_details",
+    "status":"PASSED",
+    "latency (ms)":3108.3693999972,
+    "app_display_name":"USA Telecom Agent",
+    "tester":"Unknown",
+    "errors":""
+  },
+  {
+    "test_name":"submit_bill_dispute_happy_path",
+    "tool":"submit_bill_dispute",
+    "status":"PASSED",
+    "latency (ms)":3701.6589999985,
+    "app_display_name":"USA Telecom Agent",
+    "tester":"Unknown",
+    "errors":""
+  },
+  {
+    "test_name":"submit_bill_dispute_missing_required_args",
+    "tool":"submit_bill_dispute",
+    "status":"PASSED",
+    "latency (ms)":3520.0732000012,
+    "app_display_name":"USA Telecom Agent",
+    "tester":"Unknown",
+    "errors":""
+  },
+  {
+    "test_name":"submit_bill_dispute_unauthenticated_error",
+    "tool":"submit_bill_dispute",
+    "status":"PASSED",
+    "latency (ms)":3595.6647999992,
+    "app_display_name":"USA Telecom Agent",
+    "tester":"Unknown",
+    "errors":""
+  },
+  {
+    "test_name":"toggle_autopay_enable_happy_path",
+    "tool":"toggle_autopay",
+    "status":"PASSED",
+    "latency (ms)":3785.0917999967,
+    "app_display_name":"USA Telecom Agent",
+    "tester":"Unknown",
+    "errors":""
+  },
+  {
+    "test_name":"toggle_autopay_invalid_desired_state",
+    "tool":"toggle_autopay",
+    "status":"PASSED",
+    "latency (ms)":3528.6082000021,
+    "app_display_name":"USA Telecom Agent",
+    "tester":"Unknown",
+    "errors":""
+  },
+  {
+    "test_name":"toggle_autopay_unauthenticated_error",
+    "tool":"toggle_autopay",
+    "status":"PASSED",
+    "latency (ms)":3441.879500002,
+    "app_display_name":"USA Telecom Agent",
+    "tester":"Unknown",
+    "errors":""
+  },
+  {
+    "test_name":"get_payment_methods_happy_path",
+    "tool":"get_payment_methods",
+    "status":"PASSED",
+    "latency (ms)":3945.0471000018,
+    "app_display_name":"USA Telecom Agent",
+    "tester":"Unknown",
+    "errors":""
+  },
+  {
+    "test_name":"get_payment_methods_unauthenticated_error",
+    "tool":"get_payment_methods",
+    "status":"PASSED",
+    "latency (ms)":8498.9214000016,
+    "app_display_name":"USA Telecom Agent",
+    "tester":"Unknown",
+    "errors":""
+  },
+  {
+    "test_name":"process_payment_happy_path",
+    "tool":"process_payment",
+    "status":"PASSED",
+    "latency (ms)":3431.1461000034,
+    "app_display_name":"USA Telecom Agent",
+    "tester":"Unknown",
+    "errors":""
+  },
+  {
+    "test_name":"process_payment_declined_simulation",
+    "tool":"process_payment",
+    "status":"PASSED",
+    "latency (ms)":2960.8856999985,
+    "app_display_name":"USA Telecom Agent",
+    "tester":"Unknown",
+    "errors":""
+  },
+  {
+    "test_name":"process_payment_unauthenticated_error",
+    "tool":"process_payment",
+    "status":"PASSED",
+    "latency (ms)":2677.5867000033,
+    "app_display_name":"USA Telecom Agent",
+    "tester":"Unknown",
+    "errors":""
+  },
+  {
+    "test_name":"check_outage_status_active_outage",
+    "tool":"check_outage_status",
+    "status":"PASSED",
+    "latency (ms)":7822.2807999991,
+    "app_display_name":"USA Telecom Agent",
+    "tester":"Unknown",
+    "errors":""
+  },
+  {
+    "test_name":"check_outage_status_no_outage",
+    "tool":"check_outage_status",
+    "status":"PASSED",
+    "latency (ms)":2903.6169999963,
+    "app_display_name":"USA Telecom Agent",
+    "tester":"Unknown",
+    "errors":""
+  },
+  {
+    "test_name":"check_outage_status_missing_zip_code",
+    "tool":"check_outage_status",
+    "status":"PASSED",
+    "latency (ms)":2988.405899996,
+    "app_display_name":"USA Telecom Agent",
+    "tester":"Unknown",
+    "errors":""
+  },
+  {
+    "test_name":"run_line_diagnostic_happy_path",
+    "tool":"run_line_diagnostic",
+    "status":"PASSED",
+    "latency (ms)":2053.1894000014,
+    "app_display_name":"USA Telecom Agent",
+    "tester":"Unknown",
+    "errors":""
+  },
+  {
+    "test_name":"run_line_diagnostic_fail_mode",
+    "tool":"run_line_diagnostic",
+    "status":"PASSED",
+    "latency (ms)":7946.9648000013,
+    "app_display_name":"USA Telecom Agent",
+    "tester":"Unknown",
+    "errors":""
+  },
+  {
+    "test_name":"run_line_diagnostic_unauthenticated_error",
+    "tool":"run_line_diagnostic",
+    "status":"PASSED",
+    "latency (ms)":3442.0950999993,
+    "app_display_name":"USA Telecom Agent",
+    "tester":"Unknown",
+    "errors":""
+  },
+  {
+    "test_name":"schedule_technician_happy_path",
+    "tool":"schedule_technician",
+    "status":"PASSED",
+    "latency (ms)":2901.1476000014,
+    "app_display_name":"USA Telecom Agent",
+    "tester":"Unknown",
+    "errors":""
+  },
+  {
+    "test_name":"schedule_technician_missing_required_args",
+    "tool":"schedule_technician",
+    "status":"PASSED",
+    "latency (ms)":2958.9015999954,
+    "app_display_name":"USA Telecom Agent",
+    "tester":"Unknown",
+    "errors":""
+  },
+  {
+    "test_name":"schedule_technician_unauthenticated_error",
+    "tool":"schedule_technician",
+    "status":"PASSED",
+    "latency (ms)":2502.5862000039,
+    "app_display_name":"USA Telecom Agent",
+    "tester":"Unknown",
+    "errors":""
+  },
+  {
+    "test_name":"get_usage_summary_happy_path",
+    "tool":"get_usage_summary",
+    "status":"PASSED",
+    "latency (ms)":2358.8613000029,
+    "app_display_name":"USA Telecom Agent",
+    "tester":"Unknown",
+    "errors":""
+  },
+  {
+    "test_name":"get_usage_summary_unauthenticated_error",
+    "tool":"get_usage_summary",
+    "status":"PASSED",
+    "latency (ms)":2430.2371000012,
+    "app_display_name":"USA Telecom Agent",
+    "tester":"Unknown",
+    "errors":""
+  },
+  {
+    "test_name":"switch_plan_happy_path",
+    "tool":"switch_plan",
+    "status":"PASSED",
+    "latency (ms)":4234.6344999969,
+    "app_display_name":"USA Telecom Agent",
+    "tester":"Unknown",
+    "errors":""
+  },
+  {
+    "test_name":"switch_plan_invalid_plan_name",
+    "tool":"switch_plan",
+    "status":"PASSED",
+    "latency (ms)":2134.4698999965,
+    "app_display_name":"USA Telecom Agent",
+    "tester":"Unknown",
+    "errors":""
+  },
+  {
+    "test_name":"switch_plan_unauthenticated_error",
+    "tool":"switch_plan",
+    "status":"PASSED",
+    "latency (ms)":2833.2226999992,
+    "app_display_name":"USA Telecom Agent",
+    "tester":"Unknown",
+    "errors":""
+  },
+  {
+    "test_name":"activate_roaming_happy_path",
+    "tool":"activate_roaming",
+    "status":"PASSED",
+    "latency (ms)":4470.3370000061,
+    "app_display_name":"USA Telecom Agent",
+    "tester":"Unknown",
+    "errors":""
+  },
+  {
+    "test_name":"activate_roaming_missing_country",
+    "tool":"activate_roaming",
+    "status":"PASSED",
+    "latency (ms)":2826.2791000016,
+    "app_display_name":"USA Telecom Agent",
+    "tester":"Unknown",
+    "errors":""
+  },
+  {
+    "test_name":"activate_roaming_unauthenticated_error",
+    "tool":"activate_roaming",
+    "status":"PASSED",
+    "latency (ms)":3108.4525000042,
+    "app_display_name":"USA Telecom Agent",
+    "tester":"Unknown",
+    "errors":""
+  },
+  {
+    "test_name":"check_upgrade_eligibility_gold_tier_eligible",
+    "tool":"check_upgrade_eligibility",
+    "status":"PASSED",
+    "latency (ms)":2706.4422000039,
+    "app_display_name":"USA Telecom Agent",
+    "tester":"Unknown",
+    "errors":""
+  },
+  {
+    "test_name":"check_upgrade_eligibility_standard_tier_not_eligible",
+    "tool":"check_upgrade_eligibility",
+    "status":"PASSED",
+    "latency (ms)":3215.4918000015,
+    "app_display_name":"USA Telecom Agent",
+    "tester":"Unknown",
+    "errors":""
+  },
+  {
+    "test_name":"check_upgrade_eligibility_unauthenticated_error",
+    "tool":"check_upgrade_eligibility",
+    "status":"PASSED",
+    "latency (ms)":2566.8267000001,
+    "app_display_name":"USA Telecom Agent",
+    "tester":"Unknown",
+    "errors":""
+  },
+  {
+    "test_name":"check_imei_valid_imei_happy_path",
+    "tool":"check_imei",
+    "status":"PASSED",
+    "latency (ms)":2885.0896000004,
+    "app_display_name":"USA Telecom Agent",
+    "tester":"Unknown",
+    "errors":""
+  },
+  {
+    "test_name":"check_imei_wrong_length_error",
+    "tool":"check_imei",
+    "status":"PASSED",
+    "latency (ms)":2967.5545999999,
+    "app_display_name":"USA Telecom Agent",
+    "tester":"Unknown",
+    "errors":""
+  },
+  {
+    "test_name":"check_imei_missing_imei_error",
+    "tool":"check_imei",
+    "status":"PASSED",
+    "latency (ms)":4326.2286000027,
+    "app_display_name":"USA Telecom Agent",
+    "tester":"Unknown",
+    "errors":""
+  },
+  {
+    "test_name":"create_escalation_ticket_happy_path",
+    "tool":"create_escalation_ticket",
+    "status":"PASSED",
+    "latency (ms)":2525.1302999968,
+    "app_display_name":"USA Telecom Agent",
+    "tester":"Unknown",
+    "errors":""
+  },
+  {
+    "test_name":"create_escalation_ticket_missing_reason_error",
+    "tool":"create_escalation_ticket",
+    "status":"PASSED",
+    "latency (ms)":2625.7867999957,
+    "app_display_name":"USA Telecom Agent",
+    "tester":"Unknown",
+    "errors":""
+  },
+  {
+    "test_name":"create_escalation_ticket_fallback_to_session_state",
+    "tool":"create_escalation_ticket",
+    "status":"PASSED",
+    "latency (ms)":2322.9051000017,
+    "app_display_name":"USA Telecom Agent",
+    "tester":"Unknown",
+    "errors":""
+  }
+]

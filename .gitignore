@@ -1,0 +1,14 @@
+# Generated eval reports (HTML/large files)
+usa-telecom-agent/eval-reports/*.html
+usa-telecom-agent/eval-reports/iterations/
+
+# Python
+__pycache__/
+*.py[cod]
+*.whl
+
+# Local secrets
+.env
+environment.local.json
+application_default_credentials.json
+adc.json

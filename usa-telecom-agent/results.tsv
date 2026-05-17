@@ -1,0 +1,4 @@
+iteration	timestamp	goldens	sims	tool_tests	callback_tests	status	message
+1	2026-05-17T19:02:25	-	-	42/42	-	baseline	Initial baseline
+2	2026-05-17T19:08:47	-	-	42/42	-	baseline	Initial baseline
+3	2026-05-17T20:16:08	0/20	0/5	42/42	55/55	baseline	Initial baseline
